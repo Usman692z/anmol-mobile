@@ -38,6 +38,7 @@ body {
 .drawer[open] { animation: slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1); }
 .drawer::backdrop { animation: rise 320ms ease-out; }
 @keyframes pop { 40% { transform: scale(1.35); } }
+@keyframes float { 50% { transform: translateY(-14px) rotate(6deg); } }
 @keyframes drift { 50% { transform: translate(-40px, 30px) scale(1.15); opacity: 0.6; } }
 /* scroll reveal: browsers without view timelines just show the content */
 @supports (animation-timeline: view()) {
@@ -47,8 +48,9 @@ body {
 }
 .pop { animation: pop 360ms cubic-bezier(0.22, 1, 0.36, 1); }
 .drift { animation: drift 9s ease-in-out infinite; }
+.float { animation: float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .rise, .drawer[open], .drawer::backdrop, .reveal, .pop, .drift { animation: none; }
+  .rise, .drawer[open], .drawer::backdrop, .reveal, .pop, .drift, .float { animation: none; }
 }
 
 .no-scrollbar { scrollbar-width: none; }
