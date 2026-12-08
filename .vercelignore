@@ -1,6 +1,0 @@
-# Old static site only: keep the new store source and SQL out of its public files.
-/store
-/supabase
-/brand
-PLAN.md
-*.sql
