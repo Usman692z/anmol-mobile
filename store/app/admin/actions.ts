@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
-import { ORDER_FLOW, bool, int, requireAdmin, slugify, str } from "@/lib/admin";
+import { ORDER_FLOW, PAY_METHODS, bool, int, requireAdmin, slugify, str } from "@/lib/admin";
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>;
 
@@ -10,7 +10,8 @@ class Oops extends Error {}
 const fail = (msg: string): never => { throw new Oops(msg); };
 const friendly = (m: string) =>
   /duplicate key/.test(m) ? "That name/slug is already used. Pick another." :
-  /violates check constraint/.test(m) ? "A value isn't allowed (prices must be above 0, stock can't be negative)." : m;
+  /violates check constraint/.test(m) ? "A value isn't allowed (prices must be above 0, stock can't be negative)." :
+  /stock_units_variant_id_fkey/.test(m) ? "This variant has phones (IMEIs) in the stock records, so it can't be removed. Untick \"On\" to hide it." : m;
 const ok = <T,>(r: { error: { message: string } | null; data?: unknown }) => (r.error ? fail(friendly(r.error.message)) : (r.data as T));
 
 // Store pages read cached data tagged "catalog": expire it so edits show at once
@@ -53,6 +54,8 @@ export async function setOrderStatus(form: FormData) {
         const v = ok<{ stock: number | null } | null>(await db.from("product_variants").select("stock").eq("id", it.variant_id).maybeSingle());
         if (v && v.stock !== null) ok(await db.from("product_variants").update({ stock: v.stock + it.qty }).eq("id", it.variant_id));
       }
+      // phones given to this order go back on the shelf
+      ok(await db.from("stock_units").update({ status: "in_stock", order_id: null, sold_at: null }).eq("order_id", id));
       touchStore();
     }
     return `/admin/orders/${id}?saved=1`;
@@ -98,7 +101,7 @@ export async function saveProduct(form: FormData) {
       const vid = int(form, `v${i}_id`);
       const v = {
         storage: str(form, `v${i}_storage`), ram: str(form, `v${i}_ram`), color: str(form, `v${i}_color`),
-        price: int(form, `v${i}_price`), old_price: int(form, `v${i}_old_price`), stock: int(form, `v${i}_stock`),
+        price: int(form, `v${i}_price`), old_price: int(form, `v${i}_old_price`), stock: int(form, `v${i}_stock`), sku: str(form, `v${i}_sku`),
         active: bool(form, `v${i}_active`), sort: i,
       };
       if (v.old_price !== null && (v.price === null || v.old_price <= v.price)) v.old_price = null; // "was" price must be higher
@@ -186,5 +189,142 @@ export async function deleteRow(form: FormData) {
     ok(await db.from(table).delete().eq("id", Number(form.get("id"))));
     touchStore();
     return `${BACK[table]}?saved=1`;
+  });
+}
+
+export async function attachImei(form: FormData) {
+  return run(form, async (db) => {
+    const id = Number(form.get("id"));
+    const imei = (str(form, "imei") ?? fail("Scan or type the IMEI.")).toUpperCase();
+    const items = ok<{ variant_id: number | null }[]>(await db.from("order_items").select("variant_id").eq("order_id", id));
+    const variants = items.map((i) => i.variant_id).filter((v): v is number => v !== null);
+    // stock was already taken off when the order was placed, so only mark the phone as sold
+    const done = ok<unknown[]>(await db.from("stock_units").update({ status: "sold", order_id: id, sold_at: new Date().toISOString() })
+      .eq("imei", imei).eq("status", "in_stock").in("variant_id", variants).select("id"));
+    if (!done.length) fail(`IMEI ${imei} isn't in stock for a product in this order.`);
+    return `/admin/orders/${id}?saved=1`;
+  });
+}
+
+/* ---------- shop counter ---------- */
+
+export type Hit = {
+  variant_id: number; name: string; label: string | null; price: number | null; cost: number | null; stock: number | null;
+  units: { id: number; imei: string }[]; unit?: { id: number; imei: string };
+};
+type VariantRow = {
+  id: number; storage: string | null; ram: string | null; color: string | null; price: number | null; cost: number | null; stock: number | null;
+  products: { name: string }; stock_units: { id: number; imei: string }[];
+};
+const HIT_SELECT = "id, storage, ram, color, price, cost, stock, products!inner(name), stock_units(id, imei)";
+const toHit = (v: VariantRow): Hit => ({
+  variant_id: v.id, name: v.products.name, label: [v.storage, v.ram, v.color].filter(Boolean).join(" · ") || null,
+  price: v.price, cost: v.cost, stock: v.stock, units: v.stock_units,
+});
+
+// Scanner / search box: IMEI first, then barcode, then product name words
+export async function findItems(q: string): Promise<{ hits: Hit[]; note?: string; exact?: boolean }> {
+  const db = await requireAdmin();
+  const code = q.trim();
+  if (code.length < 2) return { hits: [] };
+  const variants = () => db.from("product_variants").select(HIT_SELECT).eq("stock_units.status", "in_stock");
+
+  const { data: unit } = await db.from("stock_units").select("id, imei, status, variant_id").eq("imei", code.toUpperCase()).maybeSingle();
+  if (unit) {
+    if (unit.status !== "in_stock") {
+      const { data: sold } = await db.from("sale_items").select("sales(invoice_no)").eq("imei", unit.imei).order("id", { ascending: false }).limit(1).maybeSingle();
+      const inv = (sold?.sales as { invoice_no?: string } | null)?.invoice_no;
+      return { hits: [], note: `IMEI ${unit.imei} is already sold${inv ? ` on ${inv}` : " (online order)"}.` };
+    }
+    const { data: v } = await variants().eq("id", unit.variant_id).single();
+    return { exact: true, hits: v ? [{ ...toHit(v as unknown as VariantRow), unit: { id: unit.id, imei: unit.imei } }] : [] };
+  }
+
+  const { data: bySku } = await variants().eq("sku", code);
+  if (bySku?.length) return { exact: true, hits: (bySku as unknown as VariantRow[]).map(toHit) };
+
+  let query = variants().eq("active", true);
+  for (const w of code.replace(/[%,()*]/g, " ").split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike("products.name", `%${w}%`);
+  const { data } = await query.order("product_id").order("sort").limit(25);
+  const hits = ((data ?? []) as unknown as VariantRow[]).map(toHit);
+  return { hits, note: hits.length ? undefined : /^\d{8,}$/.test(code) ? `IMEI ${code} isn't in stock. Add it from Stock in first.` : "Nothing found." };
+}
+
+export type FormResult = { error?: string };
+const payload = (form: FormData) => {
+  try { return JSON.parse(String(form.get("payload") ?? "{}")); } catch { return {}; }
+};
+
+export async function posSale(_: FormResult, form: FormData): Promise<FormResult> {
+  const db = await requireAdmin();
+  const p = payload(form);
+  const { data, error } = await db.rpc("pos_sale", {
+    p_name: p.name ?? "", p_phone: p.phone ?? "", p_items: p.items ?? [], p_discount: p.discount ?? 0,
+    p_paid: p.paid ?? null, p_method: p.method in PAY_METHODS ? p.method : "cash", p_note: p.note ?? "",
+  });
+  if (error) return { error: friendly(error.message) };
+  touchStore();
+  redirect(`/admin/sales/${data}?print=1`);
+}
+
+export async function stockIn(_: FormResult, form: FormData): Promise<FormResult> {
+  const db = await requireAdmin();
+  const p = payload(form);
+  let supplier: number | null = p.supplier_id ? Number(p.supplier_id) : null;
+  if (!supplier && p.new_supplier?.trim()) {
+    const { data, error } = await db.from("suppliers").insert({ name: p.new_supplier.trim(), phone: p.new_supplier_phone?.trim() || null }).select("id").single();
+    if (error) return { error: friendly(error.message) };
+    supplier = data.id;
+  }
+  const { error } = await db.rpc("stock_in", {
+    p_supplier: supplier, p_items: p.items ?? [], p_paid: Number(p.paid) || 0,
+    p_method: p.method in PAY_METHODS ? p.method : "cash", p_note: p.note ?? "",
+  });
+  if (error) return { error: friendly(error.message) };
+  touchStore();
+  redirect("/admin/inventory?saved=1");
+}
+
+export async function posReturn(form: FormData) {
+  return run(form, async (db) => {
+    const method = String(form.get("method"));
+    ok(await db.rpc("pos_return", {
+      p_item: Number(form.get("item_id")), p_qty: int(form, "qty") ?? 1, p_refund: int(form, "refund") ?? 0,
+      p_method: method === "credit" || method in PAY_METHODS ? method : "cash", p_note: str(form, "note") ?? "",
+    }));
+    touchStore();
+    return `/admin/sales/${Number(form.get("sale_id"))}?saved=1`;
+  });
+}
+
+// Khata payments, opening balances, expenses and other cash in
+export async function ledgerEntry(form: FormData) {
+  return run(form, async (db) => {
+    const amount = int(form, "amount") ?? fail("Enter an amount.");
+    if (amount <= 0) fail("Enter an amount.");
+    const method = String(form.get("method") ?? "cash");
+    const customer_id = int(form, "customer_id"), supplier_id = int(form, "supplier_id");
+    const row = { customer_id, supplier_id, method: method in PAY_METHODS ? method : "cash", note: str(form, "note") };
+    const kind = String(form.get("kind"));
+    const entry =
+      kind === "payment" && customer_id ? { kind, due: -amount, cash: amount } :     // customer pays off udhaar
+      kind === "payment" && supplier_id ? { kind, due: -amount, cash: -amount } :    // we pay the dealer
+      kind === "opening" && (customer_id || supplier_id) ? { kind, due: amount, cash: 0 } :
+      kind === "expense" ? { kind, due: 0, cash: -amount } :
+      kind === "cash_in" ? { kind, due: 0, cash: amount } : fail("Unknown entry.");
+    ok(await db.from("ledger").insert({ ...row, ...entry }));
+    const back = String(form.get("return") ?? "");
+    return back.startsWith("/admin") ? `${back}${back.includes("?") ? "&" : "?"}saved=1` : "/admin/cashbook?saved=1";
+  });
+}
+
+export async function saveSupplier(form: FormData) {
+  return run(form, async (db) => {
+    const row = { name: str(form, "name") ?? fail("Name is required."), phone: str(form, "phone"), note: str(form, "note") };
+    const id = int(form, "id");
+    const { id: sid } = id
+      ? ok<{ id: number }>(await db.from("suppliers").update(row).eq("id", id).select("id").single())
+      : ok<{ id: number }>(await db.from("suppliers").insert(row).select("id").single());
+    return `/admin/khata/supplier/${sid}?saved=1`;
   });
 }

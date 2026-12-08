@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, MessageCircle, Phone } from "lucide-react";
 import { PrintButton, Submit } from "@/components/admin/client";
-import { Card, Notices, StatusPill } from "@/components/admin/ui";
+import { Card, Notices, StatusPill, inputClass } from "@/components/admin/ui";
 import { ORDER_FLOW, STATUS_LABEL, getAdmin } from "@/lib/admin";
 import { formatPKR } from "@/lib/format";
 import { SHOP } from "@/lib/shop";
-import { setOrderStatus } from "../../actions";
+import { attachImei, setOrderStatus } from "../../actions";
 
 export const metadata = { title: "Order" };
 
@@ -29,10 +29,11 @@ const waTo = (phone: string, text: string) => `https://wa.me/92${phone.replace(/
 export default async function OrderPage({ params, searchParams }: PageProps<"/admin/orders/[id]">) {
   const { id } = await params;
   const { db } = await getAdmin();
-  const [{ data: o }, { data: items }, { data: history }] = await Promise.all([
+  const [{ data: o }, { data: items }, { data: history }, { data: units }] = await Promise.all([
     db.from("orders").select("*").eq("id", Number(id)).maybeSingle(),
     db.from("order_items").select("id, name, variant_label, price, qty").eq("order_id", Number(id)),
     db.from("order_status_history").select("status, created_at").eq("order_id", Number(id)).order("created_at"),
+    db.from("stock_units").select("imei").eq("order_id", Number(id)),
   ]);
   if (!o) notFound();
 
@@ -86,6 +87,21 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
               <div className="flex justify-between pt-1 text-base font-bold"><dt>Total ({o.payment_method === "cod" ? "Cash on Delivery" : o.payment_method})</dt><dd>{formatPKR(o.total)}</dd></div>
             </dl>
           </Card>
+
+          {(units?.length || o.status === "confirmed" || o.status === "shipped") && (
+            <Card>
+              <h2 className="mb-1 font-semibold">Phones sent (IMEI)</h2>
+              {units?.length ? <p className="mb-3 font-mono text-sm">{units.map((u) => u.imei).join(", ")}</p>
+                : <p className="mb-3 text-sm text-muted print:hidden">Scan the IMEI of each phone you pack, so inventory knows which one left.</p>}
+              {(o.status === "confirmed" || o.status === "shipped") && (
+                <form action={attachImei} className="flex gap-2 print:hidden">
+                  <input type="hidden" name="id" value={o.id} /><input type="hidden" name="return" value={ret} />
+                  <input name="imei" required placeholder="Scan IMEI and press Enter" aria-label="IMEI" className={inputClass} />
+                  <Submit>Add</Submit>
+                </form>
+              )}
+            </Card>
+          )}
 
           <Card className="print:hidden">
             <h2 className="mb-1 font-semibold">Message the customer</h2>

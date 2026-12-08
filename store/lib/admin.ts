@@ -20,14 +20,7 @@ export async function requireAdmin() {
   return db;
 }
 
-export const ORDER_FLOW = ["pending", "confirmed", "shipped", "delivered"] as const;
-export const STATUS_LABEL: Record<string, string> = {
-  pending: "Pending", confirmed: "Confirmed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled",
-};
-export const STATUS_STYLE: Record<string, string> = {
-  pending: "bg-gold-soft text-[#7a5a1f]", confirmed: "bg-brand-soft text-brand", shipped: "bg-blue-50 text-blue-700",
-  delivered: "bg-success/10 text-success", cancelled: "bg-surface text-muted",
-};
+export * from "./admin-shared";
 
 // Form helpers: blank → null, numbers parsed, checkboxes → boolean
 export const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim() || null;

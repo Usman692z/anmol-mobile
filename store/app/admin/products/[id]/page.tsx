@@ -9,7 +9,7 @@ import { deleteProduct, saveProduct } from "../../actions";
 export const metadata = { title: "Edit product" };
 const BLANK_ROWS = 3; // empty variant rows for adding new ones
 
-type Variant = { id: number; storage: string | null; ram: string | null; color: string | null; price: number | null; old_price: number | null; stock: number | null; active: boolean };
+type Variant = { id: number; storage: string | null; ram: string | null; color: string | null; price: number | null; old_price: number | null; stock: number | null; sku: string | null; active: boolean };
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
   const { id } = await params;
@@ -93,11 +93,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
 
         <Card>
           <h2 className="font-semibold">Variants, prices &amp; stock</h2>
-          <p className="mb-3 text-sm text-muted">Leave price empty to hide a variant. Leave stock empty if you don&apos;t count it. &quot;Was&quot; price shows as a discount when higher than price. Fill an empty row to add a variant.</p>
+          <p className="mb-3 text-sm text-muted">Leave price empty to hide a variant. Leave stock empty if you don&apos;t count it. &quot;Was&quot; price shows as a discount when higher than price. Fill an empty row to add a variant. Phones with IMEIs: add stock from <b>Stock in</b>, not here. Barcode lets you scan accessories at the counter.</p>
           <div className="-mx-4 overflow-x-auto md:-mx-5">
-            <table className="w-full min-w-[860px] text-sm">
+            <table className="w-full min-w-[1000px] text-sm">
               <thead className="border-y border-line bg-surface">
-                <tr>{["Storage", "RAM", "Colour", "Price (Rs.)", "Was (Rs.)", "Stock", "On", isNew ? "" : "Remove"].map((h) => <th key={h} className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted first:pl-4 md:first:pl-5">{h}</th>)}</tr>
+                <tr>{["Storage", "RAM", "Colour", "Price (Rs.)", "Was (Rs.)", "Stock", "Barcode", "On", isNew ? "" : "Remove"].map((h) => <th key={h} className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted first:pl-4 md:first:pl-5">{h}</th>)}</tr>
               </thead>
               <tbody>
                 {rows.map((v, i) => (
@@ -108,6 +108,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
                     <td className="px-2 py-2"><input name={`v${i}_price`} inputMode="numeric" defaultValue={v?.price ?? ""} className={`${inputClass} ${v && v.price === null ? "border-sale/50 bg-sale/5" : ""}`} aria-label={`Variant ${i + 1} price`} /></td>
                     <td className="px-2 py-2"><input name={`v${i}_old_price`} inputMode="numeric" defaultValue={v?.old_price ?? ""} className={inputClass} aria-label={`Variant ${i + 1} old price`} /></td>
                     <td className="w-24 px-2 py-2"><input name={`v${i}_stock`} inputMode="numeric" defaultValue={v?.stock ?? ""} className={inputClass} aria-label={`Variant ${i + 1} stock`} /></td>
+                    <td className="w-36 px-2 py-2"><input name={`v${i}_sku`} defaultValue={v?.sku ?? ""} className={inputClass} aria-label={`Variant ${i + 1} barcode`} /></td>
                     <td className="px-2 py-2 text-center"><input type="checkbox" name={`v${i}_active`} defaultChecked={v?.active ?? true} className="h-4 w-4 accent-[#6d1028]" aria-label={`Variant ${i + 1} active`} /></td>
                     <td className="px-2 py-2 text-center">{v && <input type="checkbox" name={`v${i}_remove`} className="h-4 w-4 accent-[#c8102e]" aria-label={`Remove variant ${i + 1}`} />}</td>
                   </tr>

@@ -3,11 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { ExternalLink, Image as ImageIcon, LayoutDashboard, Package, Receipt, Tags, Truck, Users } from "lucide-react";
+import { BarChart3, BookOpen, Boxes, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, Package, PackagePlus, Receipt, ScanLine, Tags, Truck, Users, Wallet } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/orders", label: "Orders", icon: Receipt },
+  { href: "/admin/pos", label: "Counter sale", icon: ScanLine },
+  { href: "/admin/sales", label: "Sales & invoices", icon: FileText },
+  { href: "/admin/orders", label: "Online orders", icon: Receipt },
+  { href: "/admin/stock-in", label: "Stock in", icon: PackagePlus },
+  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
+  { href: "/admin/khata", label: "Khata", icon: BookOpen },
+  { href: "/admin/cashbook", label: "Cash book", icon: Wallet },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/catalog", label: "Categories & brands", icon: Tags },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
@@ -19,7 +26,7 @@ export function AdminNav() {
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === href : path.startsWith(href));
   return (
-    <aside className="sticky top-0 z-30 border-b border-line bg-white md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+    <aside className="sticky top-0 z-30 print:hidden border-b border-line bg-white md:h-screen md:w-64 md:overflow-y-auto md:shrink-0 md:border-b-0 md:border-r">
       <div className="flex items-center justify-between px-4 py-3 md:block md:px-5 md:py-6">
         <Link href="/admin" className="flex items-center gap-2">
           <Image src="/brand/anmol-mobile-wordmark.svg" alt="Anmol Mobile" width={92} height={30} unoptimized />

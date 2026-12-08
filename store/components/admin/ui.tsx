@@ -1,4 +1,4 @@
-import { STATUS_LABEL, STATUS_STYLE } from "@/lib/admin";
+import { STATUS_LABEL, STATUS_STYLE } from "@/lib/admin-shared";
 
 export function PageHead({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
@@ -67,4 +67,21 @@ export async function Notices({ searchParams }: { searchParams: Promise<Record<s
   if (error) return <p role="alert" className="mb-4 rounded-xl bg-sale/10 px-4 py-2.5 text-sm font-medium text-sale">{error}</p>;
   if (sp.saved || sp.deleted) return <Saved show>{sp.deleted ? "Deleted." : "Saved."}</Saved>;
   return null;
+}
+
+// Prev / date picker / next for pages that show one Pakistan day (?date=YYYY-MM-DD)
+export function DayNav({ day, base, today }: { day: string; base: string; today: string }) {
+  const shift = (n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const link = "inline-flex h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink";
+  return (
+    <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <a href={`${base}?date=${shift(-1)}`} className={link}>← Previous</a>
+      <form action={base} className="flex gap-2">
+        <input type="date" name="date" defaultValue={day} max={today} aria-label="Day" className={`${inputClass} w-40`} />
+        <button className={link}>Show</button>
+      </form>
+      {day < today && <a href={`${base}?date=${shift(1)}`} className={link}>Next →</a>}
+      {day !== today && <a href={base} className={link}>Today</a>}
+    </div>
+  );
 }

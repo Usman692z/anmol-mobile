@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Banknote, Clock, PackageX, Receipt } from "lucide-react";
+import { AlertTriangle, Banknote, BookOpen, Clock, PackageX, Receipt, ScanLine } from "lucide-react";
 import { Card, Empty, PageHead, StatusPill, Th } from "@/components/admin/ui";
 import { getAdmin } from "@/lib/admin";
 import { formatPKR } from "@/lib/format";
@@ -15,19 +15,23 @@ function pkStart(unit: "day" | "month") {
 
 export default async function Dashboard() {
   const { db } = await getAdmin();
-  const [today, month, pending, recent, lowStock, unpriced] = await Promise.all([
+  const [today, month, pending, recent, lowStock, unpriced, counter, udhaar] = await Promise.all([
     db.from("orders").select("total, status").gte("created_at", pkStart("day")),
     db.from("orders").select("total, status").gte("created_at", pkStart("month")),
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     db.from("orders").select("id, order_number, customer_name, city, total, status, created_at").order("created_at", { ascending: false }).limit(8),
     db.from("product_variants").select("id, stock, storage, ram, color, products!inner(id, name, active)").not("stock", "is", null).lte("stock", 2).eq("active", true).eq("products.active", true).order("stock").limit(10),
     db.from("product_variants").select("id", { count: "exact", head: true }).is("price", null).eq("active", true),
+    db.from("sales").select("total").gte("created_at", pkStart("day")),
+    db.from("customer_balances").select("balance").gt("balance", 0),
   ]);
 
   const live = (rows: { total: number; status: string }[] | null) => (rows ?? []).filter((o) => o.status !== "cancelled");
   const stats = [
-    { label: "Orders today", value: String(live(today.data).length), Icon: Receipt },
-    { label: "Sales this month", value: formatPKR(live(month.data).reduce((s, o) => s + o.total, 0)), Icon: Banknote, hint: "excludes cancelled" },
+    { label: "Counter sales today", value: formatPKR((counter.data ?? []).reduce((s, r) => s + r.total, 0)), Icon: ScanLine, href: "/admin/sales", hint: `${counter.data?.length ?? 0} invoices` },
+    { label: "Online orders today", value: String(live(today.data).length), Icon: Receipt },
+    { label: "Udhaar to collect", value: formatPKR((udhaar.data ?? []).reduce((s, r) => s + Number(r.balance), 0)), Icon: BookOpen, href: "/admin/khata" },
+    { label: "Online sales this month", value: formatPKR(live(month.data).reduce((s, o) => s + o.total, 0)), Icon: Banknote, hint: "excludes cancelled" },
     { label: "Waiting to confirm", value: String(pending.count ?? 0), Icon: Clock, href: "/admin/orders?status=pending" },
     { label: "Variants without a price", value: String(unpriced.count ?? 0), Icon: PackageX, href: "/admin/products?filter=unpriced", hint: "hidden from the store" },
   ];
@@ -35,7 +39,7 @@ export default async function Dashboard() {
   return (
     <>
       <PageHead title="Dashboard" sub="Today at a glance. Numbers come straight from your orders." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {stats.map(({ label, value, Icon, href, hint }) => {
           const body = (
             <Card className={`h-full ${href ? "transition-colors hover:border-brand" : ""}`}>
