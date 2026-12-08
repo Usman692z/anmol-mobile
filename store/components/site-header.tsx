@@ -4,7 +4,7 @@ import type { Category } from "@/lib/types";
 
 export function SiteHeader({ categories }: { categories: Category[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-xl">
       <div className="bg-ink text-xs text-white">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4">
           <span className="flex items-center gap-1.5"><Truck size={14} /> Delivery all over Pakistan · Cash on Delivery</span>
@@ -13,28 +13,24 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
       </div>
 
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <Link href="/" className="text-xl font-extrabold tracking-tight">
-          ANMOL <span className="text-gold-dark">MOBILE</span>
+        <Link href="/" className="text-xl font-semibold tracking-tight">
+          Anmol <span className="text-gold-dark">Mobile</span>
         </Link>
 
-        <form action="/search" className="order-last flex w-full md:order-none md:flex-1" role="search">
+        <form action="/search" className="relative order-last w-full md:order-none md:max-w-xl md:flex-1" role="search">
           <label htmlFor="q" className="sr-only">Search</label>
+          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
           <input
-            id="q" name="q" type="search" placeholder="Search phones, brands, accessories…"
-            className="h-11 w-full rounded-l-lg border border-r-0 border-line bg-surface px-4 text-sm outline-none focus:border-gold focus:bg-white"
+            id="q" name="q" type="search" placeholder="Search phones, brands, accessories"
+            className="h-11 w-full rounded-full bg-surface pl-11 pr-4 text-sm outline-none ring-gold transition focus:bg-white focus:ring-2"
           />
-          <button aria-label="Search" className="flex h-11 w-12 items-center justify-center rounded-r-lg bg-gold text-ink hover:bg-gold-dark hover:text-white">
-            <Search size={20} />
-          </button>
         </form>
 
-        <nav className="ml-auto flex items-center gap-1 md:ml-0" aria-label="Account">
-          <Link href="/account" aria-label="Account" className="hidden rounded-lg p-2 hover:bg-surface md:block"><User size={22} /></Link>
-          <Link href="/wishlist" aria-label="Wishlist" className="rounded-lg p-2 hover:bg-surface"><Heart size={22} /></Link>
-          <Link href="/cart" aria-label="Cart" className="relative rounded-lg p-2 hover:bg-surface">
-            <ShoppingCart size={22} />
-            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sale px-1 text-[10px] font-bold text-white">0</span>
-          </Link>
+        <nav className="ml-auto flex items-center md:ml-auto" aria-label="Account">
+          <Link href="/account" aria-label="Account" className="hidden h-11 w-11 items-center justify-center rounded-full hover:bg-surface md:flex"><User size={21} strokeWidth={1.75} /></Link>
+          <Link href="/wishlist" aria-label="Wishlist" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><Heart size={21} strokeWidth={1.75} /></Link>
+          {/* Phase 1: count badge appears only when the cart has items */}
+          <Link href="/cart" aria-label="Cart" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><ShoppingCart size={21} strokeWidth={1.75} /></Link>
         </nav>
       </div>
 

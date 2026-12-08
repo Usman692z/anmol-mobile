@@ -2,13 +2,13 @@
 import type { Category, Product } from "./types";
 
 export const categories: Category[] = [
-  { id: 1, slug: "mobiles", name: "Mobiles", icon: "📱" },
-  { id: 2, slug: "used-phones", name: "Used Phones", icon: "♻️" },
-  { id: 3, slug: "tablets", name: "Tablets", icon: "💻" },
-  { id: 4, slug: "smartwatches", name: "Smartwatches", icon: "⌚" },
-  { id: 5, slug: "audio", name: "Earbuds & Audio", icon: "🎧" },
-  { id: 6, slug: "chargers", name: "Chargers & Cables", icon: "🔌" },
-  { id: 7, slug: "covers", name: "Covers & Protectors", icon: "🛡️" },
+  { id: 1, slug: "mobiles", name: "Mobiles", icon: "smartphone" },
+  { id: 2, slug: "used-phones", name: "Used Phones", icon: "refurbished" },
+  { id: 3, slug: "tablets", name: "Tablets", icon: "tablet" },
+  { id: 4, slug: "smartwatches", name: "Smartwatches", icon: "watch" },
+  { id: 5, slug: "audio", name: "Earbuds & Audio", icon: "headphones" },
+  { id: 6, slug: "chargers", name: "Chargers & Cables", icon: "charger" },
+  { id: 7, slug: "covers", name: "Covers & Protectors", icon: "shield" },
 ];
 
 const v = (id: number, storage: string | null, price: number, old_price: number | null = null, stock: number | null = null) =>

@@ -24,7 +24,7 @@ create table shop.categories (
   id         bigint generated always as identity primary key,
   slug       text not null unique,
   name       text not null,
-  icon       text,
+  icon       text,   -- icon name: smartphone | refurbished | tablet | watch | headphones | charger | shield (no emoji)
   parent_id  bigint references shop.categories(id) on delete set null,
   sort       int not null default 0,
   active     boolean not null default true

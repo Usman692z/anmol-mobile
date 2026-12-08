@@ -7,7 +7,7 @@
   --color-ink: #111827;        /* main text, dark buttons */
   --color-muted: #6b7280;      /* secondary text */
   --color-line: #e5e7eb;       /* borders */
-  --color-surface: #f6f6f7;    /* page sections, image bg */
+  --color-surface: #f5f5f7;    /* Apple-style light grey: hero, tiles, image bg */
 
   --color-gold: #d4a843;       /* brand accent, primary buttons (use ink text on it) */
   --color-gold-dark: #a67c1f;  /* gold text on white (passes contrast) */
@@ -15,6 +15,13 @@
 
   --color-sale: #dc2626;       /* discount badge, sale price */
   --color-success: #16a34a;    /* in stock */
+}
+
+html {
+  scroll-padding-top: 11rem; /* anchors land below the sticky header */
+}
+@media (min-width: 768px) {
+  html { scroll-padding-top: 9rem; }
 }
 
 body {

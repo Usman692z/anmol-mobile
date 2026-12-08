@@ -13,8 +13,14 @@ create or replace function pg_temp.slugify(t text) returns text language sql imm
 $$;
 
 -- Categories & brands from the distinct text values in use
-insert into shop.categories (slug, name)
-select distinct pg_temp.slugify(category), initcap(trim(category))
+insert into shop.categories (slug, name, icon)
+select distinct on (pg_temp.slugify(category)) pg_temp.slugify(category),
+  case lower(trim(category)) when 'iphone' then 'iPhone' else initcap(trim(category)) end,
+  case when category ilike '%used%' then 'refurbished'
+       when category ilike '%access%' or category ilike '%audio%' then 'headphones'
+       when category ilike '%watch%' then 'watch'
+       when category ilike '%charg%' or category ilike '%cable%' then 'charger'
+       else 'smartphone' end
 from public.products where coalesce(trim(category),'') <> ''
 on conflict (slug) do nothing;
 

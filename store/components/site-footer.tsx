@@ -15,7 +15,7 @@ export async function SiteFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
         {trust.map(({ Icon, title, text }) => (
           <div key={title} className="flex items-center gap-3">
-            <Icon className="shrink-0 text-gold-dark" size={28} />
+            <Icon className="shrink-0 text-gold-dark" size={26} strokeWidth={1.5} />
             <div>
               <p className="text-sm font-semibold">{title}</p>
               <p className="text-xs text-muted">{text}</p>
