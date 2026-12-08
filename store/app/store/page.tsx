@@ -18,7 +18,7 @@ export default function StorePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Visit our store</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Visit our store</h1>
       <p className="mt-2 text-muted">See and try phones in person before you buy.</p>
 
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_360px]">

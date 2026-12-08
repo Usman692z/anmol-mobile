@@ -41,7 +41,7 @@ async function Order({ params }: { params: PageProps<"/order/[number]">["params"
       <ClearCart />
       <div className="text-center">
         <CircleCheck size={56} strokeWidth={1.25} className="mx-auto text-success" />
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Thank you, {order.customer_name.split(" ")[0]}!</h1>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight md:text-3xl">Thank you, {order.customer_name.split(" ")[0]}!</h1>
         <p className="mt-2 text-muted">Your order <span className="font-semibold text-ink">{order.order_number}</span> has been placed. We&apos;ll call or WhatsApp you to confirm.</p>
       </div>
       <a href={waLink(`Hi Anmol Mobile, I placed order ${order.order_number}. Please confirm.`)}

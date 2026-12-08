@@ -1,9 +1,13 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, ShieldCheck, Smartphone, Store, Truck } from "lucide-react";
+import { BadgeCheck, ChevronRight, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { BuyBox } from "@/components/buy-box";
-import { conditionLabel, ProductGrid } from "@/components/product-card";
-import { cheapest, getCatalog } from "@/lib/catalog";
+import { conditionLabel, ProductRow, ptaStatus } from "@/components/product-card";
+import { DeliveryEstimate } from "@/components/delivery-estimate";
+import { Gallery } from "@/components/gallery";
+import { PaymentMethods } from "@/components/payment-methods";
+import { cheapest, getCatalog, getDeliveryRates } from "@/lib/catalog";
 import { SHOP } from "@/lib/shop";
 import { TrackView } from "@/components/recently-viewed";
 
@@ -14,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   if (!p) return { title: "Product not found" };
   return {
     title: p.name,
-    description: `${p.name} — ${conditionLabel[p.condition]}, from Rs ${cheapest(p).price.toLocaleString("en-PK")}. Cash on Delivery all over Pakistan.`,
+    description: `${p.name} — ${conditionLabel[p.condition]}, from Rs. ${cheapest(p).price.toLocaleString("en-PK")}. Cash on Delivery all over Pakistan.`,
     openGraph: p.image ? { images: [p.image] } : undefined,
   };
 }
@@ -23,12 +27,21 @@ export async function generateStaticParams() {
   return (await getCatalog()).map((p) => ({ slug: p.slug }));
 }
 
-export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto grid max-w-7xl animate-pulse gap-8 px-4 py-6 md:grid-cols-2"><div className="aspect-square rounded-3xl bg-surface" /><div className="h-96 rounded-3xl bg-surface" /></div>}>
+      <ProductBody params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductBody({ params }: Pick<PageProps<"/product/[slug]">, "params">) {
   const { slug } = await params;
-  const catalog = await getCatalog();
+  const [catalog, rates] = await Promise.all([getCatalog(), getDeliveryRates()]);
   const p = catalog.find((x) => x.slug === slug);
   if (!p) notFound();
-  const related = catalog.filter((x) => x.id !== p.id && x.category?.slug === p.category?.slug && (x.brandSlug === p.brandSlug || x.condition === p.condition)).slice(0, 4);
+  const related = catalog.filter((x) => x.id !== p.id && x.category?.slug === p.category?.slug && (x.brandSlug === p.brandSlug || x.condition === p.condition)).slice(0, 10);
+  const pta = ptaStatus(p);
   const specs = Object.entries(p.specs);
 
   // Google product rich result
@@ -52,35 +65,27 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <span className="truncate text-ink">{p.name}</span>
       </nav>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <div className="space-y-3">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-surface">
-            {p.image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- photos from Supabase Storage
-              <img src={p.image} alt={p.name} className="h-full w-full object-contain p-10" />
-            ) : (
-              <Smartphone size={120} strokeWidth={0.75} className="text-black/15" aria-hidden />
-            )}
-          </div>
-          {p.images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
-              {p.images.map((img) => (
-                // eslint-disable-next-line @next/next/no-img-element -- thumbnails
-                <img key={img.url} src={img.url} alt={img.alt ?? p.name} className="h-20 w-20 shrink-0 rounded-xl bg-surface object-contain p-2" />
-              ))}
-            </div>
-          )}
-        </div>
+      <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+        <Gallery images={p.images.length ? p.images : p.image ? [{ url: p.image, alt: p.name }] : []} name={p.name} />
 
         <div className="space-y-6">
           <div>
-            <p className="text-sm text-muted">{[p.brand, conditionLabel[p.condition]].filter(Boolean).join(" · ")}</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{p.name}</h1>
+            <p className="text-sm font-semibold text-brand">{[p.brand, conditionLabel[p.condition]].filter(Boolean).join(" · ")}</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-4xl">{p.name}</h1>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+              {pta && <span className={`flex items-center gap-1 rounded-md px-2 py-1 ${pta === "Non-PTA" ? "bg-surface text-muted" : "bg-success/10 text-success"}`}><BadgeCheck size={14} aria-hidden /> {pta}</span>}
+              {p.warranty && <span className="flex items-center gap-1 rounded-md bg-gold-soft px-2 py-1 text-ink"><ShieldCheck size={14} aria-hidden /> {p.warranty}</span>}
+            </div>
           </div>
           <BuyBox product={p} />
-          <ul className="space-y-3 rounded-2xl bg-surface p-5 text-sm">
-            <li className="flex gap-3"><Truck size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> Delivery all over Pakistan · Cash on Delivery</li>
-            <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> {p.warranty ?? "Ask us about warranty for this phone"}</li>
+          <DeliveryEstimate rates={rates} />
+          <div className="space-y-3 rounded-2xl bg-surface p-4 text-sm">
+            <p className="font-semibold">Ways to pay</p>
+            <PaymentMethods compact />
+          </div>
+          <ul className="space-y-3 text-sm">
+            {!p.warranty && <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> Ask us about the warranty for this phone</li>}
+            <li className="flex gap-3"><RotateCcw size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> <span>Check your phone at delivery. <Link href="/policies/warranty-returns" className="text-brand hover:underline">Warranty & returns</Link></span></li>
             <li className="flex gap-3"><Store size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> <span>Or pick up from our shop: {SHOP.address} — <Link href="/store" className="text-brand hover:underline">directions</Link></span></li>
           </ul>
         </div>
@@ -90,10 +95,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <section className="mt-16 grid gap-10 md:grid-cols-2" aria-labelledby="specs">
           {specs.length > 0 && (
             <div>
-              <h2 id="specs" className="mb-4 text-2xl font-semibold tracking-tight">Specifications</h2>
+              <h2 id="specs" className="mb-4 text-xl font-bold tracking-tight md:text-2xl">Specifications</h2>
               <dl className="divide-y divide-line rounded-2xl border border-line">
                 {specs.map(([k, val]) => (
-                  <div key={k} className="grid grid-cols-3 gap-4 px-5 py-3 text-sm">
+                  <div key={k} className="grid grid-cols-3 gap-4 px-5 py-3 text-sm odd:bg-surface">
                     <dt className="text-muted">{k}</dt><dd className="col-span-2 font-medium">{val}</dd>
                   </div>
                 ))}
@@ -102,7 +107,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           )}
           {p.description && (
             <div>
-              <h2 className="mb-4 text-2xl font-semibold tracking-tight">About this phone</h2>
+              <h2 className="mb-4 text-xl font-bold tracking-tight md:text-2xl">About this phone</h2>
               <p className="whitespace-pre-line leading-relaxed text-muted">{p.description}</p>
             </div>
           )}
@@ -111,8 +116,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
       {related.length > 0 && (
         <section className="mt-16" aria-labelledby="related">
-          <h2 id="related" className="mb-5 text-2xl font-semibold tracking-tight">You may also like</h2>
-          <ProductGrid products={related} />
+          <h2 id="related" className="mb-5 text-xl font-bold tracking-tight md:text-2xl">You may also like</h2>
+          <ProductRow products={related} />
         </section>
       )}
     </div>

@@ -13,12 +13,14 @@ export async function placeOrder(_: CheckoutState, form: FormData): Promise<Chec
     return { error: "Your cart could not be read. Please refresh and try again." };
   }
   const phone = String(form.get("phone") ?? "");
+  // the RPC takes one address string: "street, area, province"
+  const address = ["street", "area", "province"].map((k) => String(form.get(k) ?? "").trim()).filter(Boolean).join(", ");
 
   // session client so a signed-in customer's order is linked to their account
   const db = await sessionDb();
   const { data, error } = await db.rpc("place_order", {
     p_name: form.get("name"), p_phone: phone, p_city: form.get("city"),
-    p_address: form.get("address"), p_notes: form.get("notes"), p_items: items,
+    p_address: address, p_notes: form.get("notes"), p_items: items,
   });
   if (error) return { error: error.message };
 

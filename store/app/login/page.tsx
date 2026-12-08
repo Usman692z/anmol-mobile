@@ -7,7 +7,7 @@ export const metadata = { title: "Sign in", robots: { index: false } };
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Sign in</h1>
       <p className="mb-8 mt-2 text-muted">No password needed — we&apos;ll email you a code. New here? This creates your account.</p>
       <Suspense>
         <Form searchParams={searchParams} />

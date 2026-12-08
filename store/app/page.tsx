@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { BadgeCheck, Banknote, ChevronRight, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { BadgeCheck, Banknote, ChevronRight, MapPin, Truck } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { ProductRow } from "@/components/product-card";
 import { DealTile, PromoBanner } from "@/components/promo";
+import { PaymentMethods } from "@/components/payment-methods";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { buttonClass } from "@/components/ui/button";
 import { cheapest, getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
@@ -139,13 +140,7 @@ export default async function Home() {
       <section aria-label="Payment and delivery" className="grid gap-3 rounded-3xl bg-surface p-5 md:grid-cols-2 md:p-8">
         <div>
           <h2 className="font-bold">Ways to pay</h2>
-          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-            <li className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold ring-1 ring-success/40"><ShieldCheck size={15} className="text-success" aria-hidden /> Cash on Delivery</li>
-            {/* not live yet — shown honestly so customers aren't misled */}
-            {["JazzCash", "Easypaisa", "Bank transfer", "Debit / Credit card"].map((m) => (
-              <li key={m} className="rounded-full bg-white px-3 py-1.5 text-muted ring-1 ring-line">{m} <span className="text-xs">· soon</span></li>
-            ))}
-          </ul>
+          <div className="mt-3"><PaymentMethods /></div>
         </div>
         <div>
           <h2 className="font-bold">Delivery</h2>

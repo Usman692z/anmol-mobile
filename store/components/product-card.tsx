@@ -2,17 +2,13 @@ import Link from "next/link";
 import { BadgeCheck, ShieldCheck, Smartphone } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { discountPercent, formatPKR } from "@/lib/format";
-import { cheapest, inStock } from "@/lib/catalog";
+import { cheapest, inStock, ptaOf } from "@/lib/catalog";
 import { AddToCartButton, WishlistButton } from "./store-buttons";
 import { variantLabel } from "./variant-label";
 
 export const conditionLabel = { new: "New", used: "Used", open_box: "Open box" } as const;
 
-// PTA status isn't a DB column: the shop sets it as a spec ("PTA": "Approved" / "Non-PTA"); no spec = no badge.
-export const ptaStatus = (p: Product) => {
-  const v = p.specs.PTA ?? p.specs.pta;
-  return v ? (/non/i.test(v) ? "Non-PTA" : "PTA Approved") : null;
-};
+export const ptaStatus = (p: Product) => { const s = ptaOf(p); return s === "pta" ? "PTA Approved" : s === "non-pta" ? "Non-PTA" : null; };
 
 export function ProductCard({ product }: { product: Product }) {
   const v = cheapest(product);
@@ -76,7 +72,7 @@ export function ProductCard({ product }: { product: Product }) {
 
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
       {products.map((p) => <ProductCard key={p.id} product={p} />)}
     </div>
   );

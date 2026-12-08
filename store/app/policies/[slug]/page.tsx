@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SHOP } from "@/lib/shop";
 
@@ -50,7 +51,11 @@ export async function generateMetadata({ params }: PageProps<"/policies/[slug]">
   return { title: policies[(await params).slug]?.title ?? "Policy" };
 }
 
-export default async function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
+export default function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
+  return <Suspense fallback={<div className="mx-auto h-96 max-w-2xl animate-pulse px-4 py-12" />}><Policy params={params} /></Suspense>;
+}
+
+async function Policy({ params }: Pick<PageProps<"/policies/[slug]">, "params">) {
   const policy = policies[(await params).slug];
   if (!policy) notFound();
   return (

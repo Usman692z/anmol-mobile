@@ -11,7 +11,7 @@ type Style = { variant?: keyof typeof variants; size?: keyof typeof sizes };
 
 // also used to style <Link> as a button (a <button> inside <a> is invalid HTML)
 export const buttonClass = ({ variant = "primary", size = "md" }: Style = {}) =>
-  `inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:opacity-50 ${variants[variant]} ${sizes[size]}`;
+  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors disabled:opacity-50 ${variants[variant]} ${sizes[size]}`;
 
 export function Button({ variant, size, className = "", ...props }: ComponentProps<"button"> & Style) {
   return <button className={`${buttonClass({ variant, size })} ${className}`} {...props} />;

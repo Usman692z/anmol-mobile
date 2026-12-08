@@ -1,10 +1,10 @@
 import { formatPKR } from "@/lib/format";
 
-// Price stays black (Apple-style calm); the discount is told once, by the badge on the photo.
+// Discounted price shows in sale red with the old price struck through.
 export function Price({ price, oldPrice, from = false, size = "md" }: { price: number; oldPrice: number | null; from?: boolean; size?: "md" | "lg" }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
-      <span className={`font-semibold tracking-tight ${size === "lg" ? "text-2xl" : "text-base"}`}>
+      <span className={`font-bold tracking-tight ${size === "lg" ? "text-3xl" : "text-base"} ${oldPrice && oldPrice > price ? "text-sale" : ""}`}>
         {from && <span className="font-normal text-muted">From </span>}
         {formatPKR(price)}
       </span>

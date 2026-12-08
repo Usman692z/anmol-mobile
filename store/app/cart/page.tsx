@@ -9,7 +9,7 @@ export default async function CartPage() {
   for (const p of await getCatalog()) for (const v of p.variants) live[v.id] = { price: v.price, stock: v.stock };
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Your cart</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight md:text-3xl">Your cart</h1>
       <CartView live={live} />
     </div>
   );

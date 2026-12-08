@@ -69,16 +69,34 @@ export const cheapest = (p: Product) => p.variants.reduce((a, b) => (b.price < a
 export const isDeal = (p: Product) => p.variants.some((v) => v.old_price && v.old_price > v.price);
 export const inStock = (p: Product) => p.variants.some((v) => v.stock !== 0);
 
-export type Filters = { brand?: string; condition?: string; sort?: string; q?: string };
+export type Filters = {
+  brand?: string; condition?: string; sort?: string; q?: string;
+  min?: string; max?: string; ram?: string; storage?: string; pta?: string; warranty?: string; stock?: string;
+};
+const FILTER_KEYS = ["brand", "condition", "sort", "q", "min", "max", "ram", "storage", "pta", "warranty", "stock"] as const;
+export const parseFilters = (sp: Record<string, string | string[] | undefined>): Filters =>
+  Object.fromEntries(FILTER_KEYS.map((k) => [k, one(sp[k])?.trim() || undefined]));
+
+// PTA and warranty type aren't DB columns: PTA comes from the "PTA" spec, warranty type from the warranty text.
+export const ptaOf = (p: Product) => {
+  const v = p.specs.PTA ?? p.specs.pta;
+  return v ? (/non/i.test(v) ? "non-pta" : "pta") : null;
+};
+export const warrantyOf = (p: Product) => (!p.warranty ? null : /official|company|brand/i.test(p.warranty) ? "official" : "shop");
 
 export function filterProducts(list: Product[], f: Filters) {
   const words = (f.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
-  const out = list.filter(
-    (p) =>
+  const min = Number(f.min) || 0, max = Number(f.max) || Infinity;
+  const out = list.filter((p) => {
+    const vs = p.variants.filter((v) =>
+      v.price >= min && v.price <= max && (!f.ram || v.ram === f.ram) && (!f.storage || v.storage === f.storage) && (f.stock !== "in" || v.stock !== 0));
+    return vs.length > 0 &&
       (!f.brand || p.brandSlug === f.brand) &&
       (!f.condition || p.condition === f.condition) &&
-      words.every((w) => `${p.name} ${p.brand ?? ""} ${p.category?.name ?? ""}`.toLowerCase().includes(w)),
-  );
+      (!f.pta || ptaOf(p) === f.pta) &&
+      (!f.warranty || warrantyOf(p) === f.warranty) &&
+      words.every((w) => `${p.name} ${p.brand ?? ""} ${p.category?.name ?? ""}`.toLowerCase().includes(w));
+  });
   const price = (p: Product) => cheapest(p).price;
   if (f.sort === "price-asc") out.sort((a, b) => price(a) - price(b));
   else if (f.sort === "price-desc") out.sort((a, b) => price(b) - price(a));

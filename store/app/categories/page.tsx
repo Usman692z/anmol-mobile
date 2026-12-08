@@ -12,7 +12,7 @@ export default async function CategoriesPage() {
     { href: "/deals", name: "Deals", icon: null }];
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Categories</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight md:text-3xl">Categories</h1>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
         {rows.map((r) => (
           <li key={r.href}>

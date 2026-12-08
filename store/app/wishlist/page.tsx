@@ -10,7 +10,7 @@ export default function WishlistPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <title>Wishlist | Anmol Mobile</title>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Wishlist</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight md:text-3xl">Wishlist</h1>
       {!ready ? (
         <div className="h-40 animate-pulse rounded-2xl bg-surface" />
       ) : !wishlist.length ? (

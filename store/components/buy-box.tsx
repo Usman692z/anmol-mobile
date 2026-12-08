@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { discountPercent } from "@/lib/format";
+import { discountPercent, formatPKR } from "@/lib/format";
 import { waLink } from "@/lib/shop";
 import { Price } from "./price";
 import { useStore } from "./store-provider";
@@ -25,7 +25,7 @@ export function BuyBox({ product }: { product: Product }) {
       <div>
         <div className="flex items-center gap-3">
           <Price price={v.price} oldPrice={v.old_price} size="lg" />
-          {off > 0 && <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-semibold text-white">Save {off}%</span>}
+          {off > 0 && <span className="rounded-md bg-sale px-2 py-0.5 text-xs font-bold text-white">-{off}%</span>}
         </div>
         <p className={`mt-1 text-sm ${out ? "text-sale" : "text-success"}`}>
           {out ? "Out of stock" : v.stock !== null && v.stock <= 3 ? `Only ${v.stock} left` : "In stock"}
@@ -39,10 +39,10 @@ export function BuyBox({ product }: { product: Product }) {
             {product.variants.map((x) => (
               <button
                 key={x.id} type="button" onClick={() => setV(x)} aria-pressed={x.id === v.id}
-                className={`rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${x.id === v.id ? "border-ink ring-1 ring-ink" : "border-line hover:border-muted"} ${x.stock === 0 ? "opacity-50" : ""}`}
+                className={`rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${x.id === v.id ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-line hover:border-muted"} ${x.stock === 0 ? "opacity-50" : ""}`}
               >
                 <span className="block font-medium">{variantLabel(x)}</span>
-                <span className="text-xs text-muted">Rs {x.price.toLocaleString("en-PK")}</span>
+                <span className="text-xs text-muted">{formatPKR(x.price)}</span>
               </button>
             ))}
           </div>
@@ -50,7 +50,7 @@ export function BuyBox({ product }: { product: Product }) {
       )}
 
       <div className="flex gap-2">
-        <Button size="lg" variant="dark" className="flex-1" disabled={out} onClick={() => { add(item); router.push("/checkout"); }}>
+        <Button size="lg" className="flex-1" disabled={out} onClick={() => { add(item); router.push("/checkout"); }}>
           Buy now
         </Button>
         <AddToCartButton item={item} disabled={out} size="lg" variant="outline" className="flex-1" />

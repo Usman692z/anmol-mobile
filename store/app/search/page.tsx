@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ListingSkeleton, ProductListing } from "@/components/product-listing";
-import { getCatalog, one } from "@/lib/catalog";
+import { getCatalog, one, parseFilters } from "@/lib/catalog";
 
 export const metadata = { title: "Search" };
 
@@ -19,8 +19,8 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   const q = one(sp.q)?.trim();
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">{q ? <>Results for &ldquo;{q}&rdquo;</> : "All products"}</h1>
-      <ProductListing basePath="/search" filters={{ q, brand: one(sp.brand), condition: one(sp.condition), sort: one(sp.sort) }} products={catalog} />
+      <h1 className="mb-6 text-2xl font-bold tracking-tight md:text-3xl">{q ? <>Results for &ldquo;{q}&rdquo;</> : "All products"}</h1>
+      <ProductListing basePath="/search" filters={{ ...parseFilters(sp), q }} products={catalog} />
     </>
   );
 }
