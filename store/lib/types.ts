@@ -34,7 +34,7 @@ export type Product = {
 
 export type DeliveryRate = { city: string; charge: number; eta_days: string | null };
 
-export type Banner = { id: number; title: string; subtitle: string | null; tag: string | null; image_url: string | null; link: string | null };
+export type Banner = { id: number; title: string; subtitle: string | null; tag: string | null; image_url: string | null; link: string | null; ends_at: string | null };
 
 export type TrackedOrder = {
   order_number: string;

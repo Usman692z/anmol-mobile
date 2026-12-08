@@ -1,64 +1,110 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { BadgeCheck, Banknote, ChevronRight, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
-import { ProductGrid } from "@/components/product-card";
+import { ProductRow } from "@/components/product-card";
+import { DealTile, PromoBanner } from "@/components/promo";
+import { RecentlyViewed } from "@/components/recently-viewed";
 import { buttonClass } from "@/components/ui/button";
-import { getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
+import { cheapest, getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
 import { SHOP, waLink } from "@/lib/shop";
 import type { Product } from "@/lib/types";
 
-function Section({ id, title, href, products }: { id: string; title: string; href: string; products: Product[] }) {
+// ponytail: price bands are fixed; move to admin settings if the shop wants to tune them
+const BUDGET_MAX = 50_000;
+const FLAGSHIP_MIN = 150_000;
+
+function Heading({ id, title, href }: { id: string; title: string; href: string }) {
+  return (
+    <div className="mb-4 flex items-end justify-between">
+      <h2 id={id} className="text-xl font-bold tracking-tight md:text-2xl">{title}</h2>
+      <Link href={href} className="flex items-center text-sm font-semibold text-brand hover:underline">View all <ChevronRight size={16} /></Link>
+    </div>
+  );
+}
+
+function Row({ id, title, href, products, i }: { id: string; title: string; href: string; products: Product[]; i: number }) {
   if (!products.length) return null;
   return (
-    <section aria-labelledby={id}>
-      <div className="mb-5 flex items-end justify-between">
-        <h2 id={id} className="text-2xl font-semibold tracking-tight">{title}</h2>
-        <Link href={href} className="flex items-center text-sm font-medium text-gold-dark hover:underline">View all <ChevronRight size={16} /></Link>
-      </div>
-      <ProductGrid products={products.slice(0, 8)} />
+    <section aria-labelledby={id} className="rise" style={{ "--i": i } as React.CSSProperties}>
+      <Heading id={id} title={title} href={href} />
+      <ProductRow products={products.slice(0, 10)} />
     </section>
   );
 }
 
+const trust = [
+  { icon: Banknote, title: "Cash on Delivery", text: "Pay when it arrives" },
+  { icon: Truck, title: "All Pakistan delivery", text: "Charge shown at checkout" },
+  { icon: BadgeCheck, title: "Genuine phones", text: "Checked before dispatch" },
+  { icon: MapPin, title: `Since ${SHOP.since}`, text: "Cantt Plaza, Abbottabad" },
+];
+
 export default async function Home() {
   const [catalog, categories, banners] = await Promise.all([getCatalog(), getCategories(), getBanners()]);
-  const hero = banners[0];
+  const mobiles = catalog.filter((p) => p.category?.slug === "mobiles");
+  const brands = [...new Map(mobiles.filter((p) => p.brandSlug).map((p) => [p.brandSlug!, p.brand!])).entries()];
+  const byNewest = [...catalog].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const deals = catalog.filter(isDeal);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-6">
-      <section className="flex flex-col items-center gap-3 rounded-3xl bg-surface px-6 py-16 text-center md:py-24">
-        {hero?.tag && <p className="text-sm font-semibold text-gold-dark">{hero.tag}</p>}
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{hero?.title ?? "Original phones. Honest prices."}</h1>
-        <p className="max-w-xl text-lg text-muted md:text-2xl md:tracking-tight">
-          {hero?.subtitle ?? `Abbottabad's trusted mobile shop since ${SHOP.since}. Delivered all over Pakistan.`}
-        </p>
-        {/* eslint-disable-next-line @next/next/no-img-element -- banner art uploaded by the shop */}
-        {hero?.image_url && <img src={hero.image_url} alt="" className="mt-4 max-h-72 object-contain" />}
-        <div className="mt-4 flex items-center gap-6">
-          <Link href={hero?.link ?? "/category/mobiles"} className={buttonClass({ variant: "dark" })}>Shop now</Link>
-          <Link href="/store" className="flex items-center text-sm font-medium text-gold-dark hover:underline">Visit our store <ChevronRight size={16} /></Link>
-        </div>
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-5 md:space-y-14 md:py-8">
+      {/* hero banners: shop-managed, swipe on mobile */}
+      <section aria-label="Offers" className="rise">
+        {banners.length ? (
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-1 md:px-0">
+            {banners.map((b) => <PromoBanner key={b.id} banner={b} />)}
+          </div>
+        ) : (
+          <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-10 text-white md:px-14 md:py-20">
+            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden />
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">Anmol Mobile</p>
+            <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-6xl">Original phones.<br />Honest prices.</h1>
+            <p className="mt-3 max-w-lg text-white/80 md:text-xl">Abbottabad&apos;s trusted mobile shop since {SHOP.since}. Cash on Delivery all over Pakistan.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/category/mobiles" className="inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-brand hover:bg-gold-soft">Shop mobiles</Link>
+              <Link href="/deals" className="inline-flex h-12 items-center rounded-full border border-white/40 px-7 font-semibold hover:bg-white/10">Today&apos;s deals</Link>
+            </div>
+          </div>
+        )}
       </section>
 
-      <section aria-labelledby="cats">
-        <h2 id="cats" className="mb-5 text-2xl font-semibold tracking-tight">Shop by category</h2>
-        <div className="grid grid-cols-4 gap-x-2 gap-y-5 md:grid-cols-7">
-          {categories.map((c) => (
-            <Link key={c.id} href={`/category/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
-              <span className="flex aspect-square w-full max-w-24 items-center justify-center rounded-2xl bg-surface text-ink transition-colors group-hover:bg-gold-soft group-hover:text-gold-dark">
+      <section aria-label="Why shop with us" className="rise grid grid-cols-2 gap-3 md:grid-cols-4" style={{ "--i": 1 } as React.CSSProperties}>
+        {trust.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 md:p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"><Icon size={20} strokeWidth={1.75} aria-hidden /></span>
+            <span className="leading-tight"><b className="block text-sm">{title}</b><span className="text-xs text-muted">{text}</span></span>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="cats" className="rise" style={{ "--i": 2 } as React.CSSProperties}>
+        <h2 id="cats" className="mb-4 text-xl font-bold tracking-tight md:text-2xl">Shop by category</h2>
+        <div className="grid grid-cols-4 gap-x-2 gap-y-4 md:grid-cols-7">
+          {[...categories.map((c) => ({ key: c.slug, href: `/category/${c.slug}`, icon: c.icon, name: c.name })),
+            { key: "used", href: "/category/mobiles?condition=used", icon: "refurbished", name: "Used Phones" }].map((c) => (
+            <Link key={c.key} href={c.href} className="group flex flex-col items-center gap-2 text-center">
+              <span className="flex aspect-square w-full max-w-24 items-center justify-center rounded-2xl bg-gold-soft text-ink transition-colors group-hover:bg-brand group-hover:text-white">
                 <CategoryIcon icon={c.icon} size={30} />
               </span>
               <span className="text-xs font-medium md:text-sm">{c.name}</span>
             </Link>
           ))}
-          <Link href="/category/mobiles?condition=used" className="group flex flex-col items-center gap-2 text-center">
-            <span className="flex aspect-square w-full max-w-24 items-center justify-center rounded-2xl bg-surface text-ink transition-colors group-hover:bg-gold-soft group-hover:text-gold-dark">
-              <CategoryIcon icon="refurbished" size={30} />
-            </span>
-            <span className="text-xs font-medium md:text-sm">Used Phones</span>
-          </Link>
         </div>
       </section>
+
+      {brands.length > 0 && (
+        <section aria-labelledby="brands" className="rise" style={{ "--i": 3 } as React.CSSProperties}>
+          <h2 id="brands" className="mb-4 text-xl font-bold tracking-tight md:text-2xl">Shop by brand</h2>
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+            {brands.map(([slug, name]) => (
+              <Link key={slug} href={`/category/mobiles?brand=${slug}`}
+                className="flex h-14 min-w-28 shrink-0 items-center justify-center rounded-2xl border border-line bg-white px-5 text-sm font-bold tracking-tight hover:border-brand hover:text-brand">
+                {name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {catalog.length === 0 ? (
         <section className="rounded-3xl border border-line p-10 text-center">
@@ -68,12 +114,45 @@ export default async function Home() {
         </section>
       ) : (
         <>
-          <Section id="featured" title="Featured" href="/category/mobiles" products={catalog.filter((p) => p.featured)} />
-          <Section id="deals" title="Today's deals" href="/deals" products={catalog.filter(isDeal)} />
-          <Section id="new" title="New arrivals" href="/category/mobiles?sort=newest" products={catalog.filter((p) => p.condition === "new")} />
-          <Section id="used" title="Used phones" href="/category/mobiles?condition=used" products={catalog.filter((p) => p.condition === "used")} />
+          {/* "featured" is set by the shop — they mark their best sellers */}
+          <Row i={4} id="best" title="Best selling smartphones" href="/category/mobiles" products={mobiles.filter((p) => p.featured)} />
+
+          {deals.length > 0 && (
+            <section aria-labelledby="deals" className="rise" style={{ "--i": 5 } as React.CSSProperties}>
+              <Heading id="deals" title="Hot deals" href="/deals" />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+                {deals.slice(0, 4).map((p) => <DealTile key={p.id} product={p} />)}
+              </div>
+            </section>
+          )}
+
+          <Row i={6} id="new" title="New arrivals" href="/category/mobiles?sort=newest" products={byNewest.filter((p) => p.condition === "new" && p.category?.slug === "mobiles")} />
+          <Row i={7} id="budget" title="Budget smartphones" href="/category/mobiles?sort=price-asc" products={mobiles.filter((p) => cheapest(p).price < BUDGET_MAX)} />
+          <Row i={8} id="flagship" title="Premium flagships" href="/category/mobiles?sort=price-desc" products={mobiles.filter((p) => cheapest(p).price >= FLAGSHIP_MIN)} />
+          <Row i={9} id="used" title="Used phones" href="/category/mobiles?condition=used" products={mobiles.filter((p) => p.condition === "used")} />
+          <Row i={10} id="acc" title="Accessories & more" href="/categories" products={catalog.filter((p) => p.category && p.category.slug !== "mobiles")} />
         </>
       )}
+
+      <RecentlyViewed />
+
+      <section aria-label="Payment and delivery" className="grid gap-3 rounded-3xl bg-surface p-5 md:grid-cols-2 md:p-8">
+        <div>
+          <h2 className="font-bold">Ways to pay</h2>
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+            <li className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold ring-1 ring-success/40"><ShieldCheck size={15} className="text-success" aria-hidden /> Cash on Delivery</li>
+            {/* not live yet — shown honestly so customers aren't misled */}
+            {["JazzCash", "Easypaisa", "Bank transfer", "Debit / Credit card"].map((m) => (
+              <li key={m} className="rounded-full bg-white px-3 py-1.5 text-muted ring-1 ring-line">{m} <span className="text-xs">· soon</span></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="font-bold">Delivery</h2>
+          <p className="mt-3 text-sm text-muted">Nationwide by courier. Your city&apos;s delivery charge and time are shown at checkout before you order. Abbottabad customers can also pick up from our shop.</p>
+          <Link href="/policies/shipping" className="mt-2 inline-flex items-center text-sm font-semibold text-brand hover:underline">Delivery & returns <ChevronRight size={16} /></Link>
+        </div>
+      </section>
     </div>
   );
 }

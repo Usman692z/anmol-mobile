@@ -30,14 +30,14 @@ export default function StorePage() {
         />
         <div className="space-y-6">
           <div className="rounded-3xl bg-surface p-6">
-            <p className="flex gap-3"><MapPin size={22} strokeWidth={1.5} className="shrink-0 text-gold-dark" />
+            <p className="flex gap-3"><MapPin size={22} strokeWidth={1.5} className="shrink-0 text-brand" />
               <span><span className="block font-semibold">{SHOP.name}</span><span className="text-muted">{SHOP.address}</span></span></p>
             {/* directions start from the customer's current location */}
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener"
               className={`mt-6 w-full ${buttonClass({ variant: "dark", size: "lg" })}`}>
               <Navigation size={18} /> Get directions
             </a>
-            <a href={SHOP.mapsPlace} target="_blank" rel="noopener" className="mt-3 block text-center text-sm font-medium text-gold-dark hover:underline">
+            <a href={SHOP.mapsPlace} target="_blank" rel="noopener" className="mt-3 block text-center text-sm font-medium text-brand hover:underline">
               Open in Google Maps
             </a>
           </div>

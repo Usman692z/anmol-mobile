@@ -1,51 +1,71 @@
 import Link from "next/link";
-import { Smartphone } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Smartphone } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { discountPercent } from "@/lib/format";
+import { discountPercent, formatPKR } from "@/lib/format";
 import { cheapest, inStock } from "@/lib/catalog";
-import { Price } from "./price";
 import { AddToCartButton, WishlistButton } from "./store-buttons";
 import { variantLabel } from "./variant-label";
 
 export const conditionLabel = { new: "New", used: "Used", open_box: "Open box" } as const;
+
+// PTA status isn't a DB column: the shop sets it as a spec ("PTA": "Approved" / "Non-PTA"); no spec = no badge.
+export const ptaStatus = (p: Product) => {
+  const v = p.specs.PTA ?? p.specs.pta;
+  return v ? (/non/i.test(v) ? "Non-PTA" : "PTA Approved") : null;
+};
 
 export function ProductCard({ product }: { product: Product }) {
   const v = cheapest(product);
   const off = discountPercent(v.price, v.old_price);
   const href = `/product/${product.slug}`;
   const many = product.variants.length > 1;
+  const spec = [v.ram && `${v.ram} RAM`, v.storage].filter(Boolean).join(" | ");
+  const colors = [...new Set(product.variants.map((x) => x.color).filter(Boolean))];
+  const pta = ptaStatus(product);
+  const available = inStock(product);
 
   return (
-    <article className="group relative flex flex-col">
-      <Link href={href} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-surface">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(36,35,41,0.04)] transition-shadow hover:shadow-[0_12px_32px_-12px_rgba(36,35,41,0.18)]">
+      <Link href={href} className="relative flex aspect-square items-center justify-center bg-white">
         {product.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- product photos come from Supabase Storage at any size
-          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.04]" />
         ) : (
           <Smartphone size={56} strokeWidth={1} className="text-black/15" aria-hidden />
         )}
-        <span className="absolute left-3 top-3 flex gap-1.5">
-          {off > 0 && <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-semibold text-white">-{off}%</span>}
-          {product.condition !== "new" && (
-            <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink">{conditionLabel[product.condition]}</span>
-          )}
+        <span className="absolute left-3 top-3 flex flex-col items-start gap-1">
+          {off > 0 && <span className="rounded-md bg-sale px-2 py-0.5 text-xs font-bold text-white">-{off}%</span>}
+          {product.condition !== "new" && <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-medium text-white">{conditionLabel[product.condition]}</span>}
         </span>
       </Link>
       <WishlistButton className="absolute right-1 top-1" item={{ slug: product.slug, name: product.name, price: v.price, image: product.image }} />
 
-      <div className="flex flex-1 flex-col gap-1 px-1 pt-3">
-        <Link href={href} className="line-clamp-2 text-[15px] font-medium leading-snug hover:text-gold-dark">{product.name}</Link>
-        {v.storage && <span className="text-sm text-muted">{many ? `${product.variants.length} options` : variantLabel(v)}</span>}
+      <div className="flex flex-1 flex-col gap-1.5 border-t border-line p-3 md:p-4">
+        {pta && (
+          <span className={`flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${pta === "Non-PTA" ? "bg-surface text-muted" : "bg-success/10 text-success"}`}>
+            <BadgeCheck size={13} aria-hidden /> {pta}
+          </span>
+        )}
+        <Link href={href} className="line-clamp-2 text-sm font-semibold leading-snug hover:text-brand md:text-[15px]">{product.name}</Link>
+        {spec && <span className="text-xs text-muted md:text-sm">{spec}{many && ` · ${product.variants.length} options`}</span>}
+        {colors.length > 0 && <span className="line-clamp-1 text-xs text-muted">{colors.length === 1 ? colors[0] : `${colors.length} colours`}</span>}
+
         <div className="mt-auto pt-2">
-          <Price price={v.price} oldPrice={v.old_price} from={many} />
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className={`text-lg font-bold tracking-tight ${off ? "text-sale" : ""}`}>{many && <span className="text-xs font-normal text-muted">From </span>}{formatPKR(v.price)}</span>
+            {off > 0 && <span className="text-xs text-muted line-through">{formatPKR(v.old_price!)}</span>}
+          </p>
+          {product.warranty && <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><ShieldCheck size={12} aria-hidden /><span className="line-clamp-1">{product.warranty}</span></p>}
+          <p className={`mt-1 text-[11px] font-medium ${available ? "text-success" : "text-sale"}`}>{available ? "In stock" : "Out of stock"}</p>
         </div>
+
         {many ? (
-          <Link href={href} className="mt-3 inline-flex h-9 items-center justify-center rounded-full border border-line text-sm font-medium hover:border-ink">
+          <Link href={href} className="mt-2 inline-flex h-10 items-center justify-center rounded-full border border-brand text-sm font-semibold text-brand hover:bg-brand hover:text-white">
             Choose options
           </Link>
         ) : (
           <AddToCartButton
-            className="mt-3 w-full" disabled={!inStock(product)}
+            className="mt-2 w-full" disabled={!available}
             item={{ variantId: v.id, slug: product.slug, name: product.name, label: variantLabel(v), price: v.price, image: product.image }}
           />
         )}
@@ -56,8 +76,17 @@ export function ProductCard({ product }: { product: Product }) {
 
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
       {products.map((p) => <ProductCard key={p.id} product={p} />)}
+    </div>
+  );
+}
+
+// Horizontal scroller for home rows (snap, no scrollbar)
+export function ProductRow({ products }: { products: Product[] }) {
+  return (
+    <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5">
+      {products.map((p) => <div key={p.id} className="w-[46%] shrink-0 snap-start md:w-auto"><ProductCard product={p} /></div>)}
     </div>
   );
 }

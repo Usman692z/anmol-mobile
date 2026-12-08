@@ -31,8 +31,8 @@ export function LoginForm({ next }: { next?: string }) {
       {checked.error && <p role="alert" className="text-sm text-sale">{checked.error}</p>}
       <Button size="lg" variant="dark" className="w-full" disabled={verifying}>{verifying ? "Checking…" : "Sign in"}</Button>
       <div className="flex justify-between text-sm">
-        <button type="button" className="text-gold-dark hover:underline" onClick={() => setEditing(true)}>Use another email</button>
-        <button type="submit" formAction={send} formNoValidate disabled={sending} className="text-gold-dark hover:underline">
+        <button type="button" className="text-brand hover:underline" onClick={() => setEditing(true)}>Use another email</button>
+        <button type="submit" formAction={send} formNoValidate disabled={sending} className="text-brand hover:underline">
           {sending ? "Sending…" : "Resend code"}
         </button>
       </div>

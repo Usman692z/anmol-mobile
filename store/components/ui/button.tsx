@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 const variants = {
-  primary: "bg-gold text-ink hover:bg-gold-dark hover:text-white",
+  primary: "bg-brand text-white hover:bg-brand-dark",
   dark: "bg-ink text-white hover:bg-black",
   outline: "border border-line bg-white text-ink hover:border-ink",
 };

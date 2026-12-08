@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <p className="text-sm font-semibold text-gold-dark">404</p>
+      <p className="text-sm font-semibold text-brand">404</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">This page isn&apos;t here</h1>
       <p className="mt-2 text-muted">The product may have sold out or the link is wrong.</p>
       <div className="mt-8 flex justify-center gap-3">

@@ -50,7 +50,7 @@ async function Order({ params }: { params: PageProps<"/order/[number]">["params"
       </a>
       <OrderSummary order={order} />
       <p className="text-center text-sm text-muted">
-        Save your order number. You can check its status anytime on <Link href="/track" className="text-gold-dark underline">Track order</Link>.
+        Save your order number. You can check its status anytime on <Link href="/track" className="text-brand underline">Track order</Link>.
       </p>
     </div>
   );

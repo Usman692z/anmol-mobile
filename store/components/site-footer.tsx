@@ -22,7 +22,7 @@ export async function SiteFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
         {trust.map(({ Icon, title, text }) => (
           <div key={title} className="flex items-center gap-3">
-            <Icon className="shrink-0 text-gold-dark" size={26} strokeWidth={1.5} />
+            <Icon className="shrink-0 text-brand" size={26} strokeWidth={1.5} />
             <div>
               <p className="text-sm font-semibold">{title}</p>
               <p className="text-xs text-muted">{text}</p>
@@ -37,9 +37,9 @@ export async function SiteFooter() {
             <p className="font-semibold">{SHOP.name}</p>
             <p className="mt-2 text-muted">{SHOP.address}</p>
             <p className="mt-3 flex flex-col gap-1">
-              <a href={`tel:${SHOP.phoneTel}`} className="hover:text-gold-dark">Call {SHOP.phoneDisplay}</a>
-              <a href={waLink()} className="hover:text-gold-dark">WhatsApp</a>
-              <a href={SHOP.facebook} className="hover:text-gold-dark">Facebook</a>
+              <a href={`tel:${SHOP.phoneTel}`} className="hover:text-brand">Call {SHOP.phoneDisplay}</a>
+              <a href={waLink()} className="hover:text-brand">WhatsApp</a>
+              <a href={SHOP.facebook} className="hover:text-brand">Facebook</a>
             </p>
           </div>
           {columns.map((c) => (

@@ -28,7 +28,7 @@ export default function WishlistPage() {
                 {w.image ? <img src={w.image} alt={w.name} className="h-full w-full object-contain p-6" /> : <Smartphone size={56} strokeWidth={1} className="text-black/15" />}
               </Link>
               <button type="button" aria-label={`Remove ${w.name}`} onClick={() => toggleWish(w)} className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-sale"><X size={18} /></button>
-              <Link href={`/product/${w.slug}`} className="mt-3 block px-1 text-[15px] font-medium hover:text-gold-dark">{w.name}</Link>
+              <Link href={`/product/${w.slug}`} className="mt-3 block px-1 text-[15px] font-medium hover:text-brand">{w.name}</Link>
               <p className="px-1 text-sm text-muted">From {formatPKR(w.price)}</p>
             </li>
           ))}

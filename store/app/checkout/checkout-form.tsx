@@ -53,7 +53,7 @@ export function CheckoutForm({ rates }: { rates: DeliveryRate[] }) {
           <legend className="mb-3 text-lg font-semibold">Payment</legend>
           <label className="flex items-center gap-3 rounded-xl border border-ink p-4">
             <input type="radio" name="payment" value="cod" defaultChecked className="accent-ink" />
-            <Banknote size={22} strokeWidth={1.5} className="text-gold-dark" />
+            <Banknote size={22} strokeWidth={1.5} className="text-brand" />
             <span><span className="block font-medium">Cash on Delivery</span><span className="text-sm text-muted">Pay when you receive your order</span></span>
           </label>
         </fieldset>

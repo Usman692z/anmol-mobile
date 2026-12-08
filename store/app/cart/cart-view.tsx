@@ -41,7 +41,7 @@ export function CartView({ live }: { live: Live }) {
               {x.image ? <img src={x.image} alt="" className="h-full w-full object-contain p-2" /> : <Smartphone size={32} strokeWidth={1} className="text-black/20" />}
             </Link>
             <div className="flex flex-1 flex-col">
-              <Link href={`/product/${x.slug}`} className="font-medium hover:text-gold-dark">{x.name}</Link>
+              <Link href={`/product/${x.slug}`} className="font-medium hover:text-brand">{x.name}</Link>
               {x.label && <span className="text-sm text-muted">{x.label}</span>}
               <div className="mt-auto flex items-center justify-between pt-3">
                 <div className="flex items-center rounded-full border border-line">

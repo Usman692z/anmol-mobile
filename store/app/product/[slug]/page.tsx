@@ -5,6 +5,7 @@ import { BuyBox } from "@/components/buy-box";
 import { conditionLabel, ProductGrid } from "@/components/product-card";
 import { cheapest, getCatalog } from "@/lib/catalog";
 import { SHOP } from "@/lib/shop";
+import { TrackView } from "@/components/recently-viewed";
 
 const find = async (slug: string) => (await getCatalog()).find((p) => p.slug === slug);
 
@@ -43,6 +44,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
+      <TrackView item={{ slug: p.slug, name: p.name, price: cheapest(p).price, image: p.image }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-ink">Home</Link><ChevronRight size={14} />
@@ -77,9 +79,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
           <BuyBox product={p} />
           <ul className="space-y-3 rounded-2xl bg-surface p-5 text-sm">
-            <li className="flex gap-3"><Truck size={20} className="shrink-0 text-gold-dark" strokeWidth={1.5} /> Delivery all over Pakistan · Cash on Delivery</li>
-            <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-gold-dark" strokeWidth={1.5} /> {p.warranty ?? "Ask us about warranty for this phone"}</li>
-            <li className="flex gap-3"><Store size={20} className="shrink-0 text-gold-dark" strokeWidth={1.5} /> <span>Or pick up from our shop: {SHOP.address} — <Link href="/store" className="text-gold-dark hover:underline">directions</Link></span></li>
+            <li className="flex gap-3"><Truck size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> Delivery all over Pakistan · Cash on Delivery</li>
+            <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> {p.warranty ?? "Ask us about warranty for this phone"}</li>
+            <li className="flex gap-3"><Store size={20} className="shrink-0 text-brand" strokeWidth={1.5} /> <span>Or pick up from our shop: {SHOP.address} — <Link href="/store" className="text-brand hover:underline">directions</Link></span></li>
           </ul>
         </div>
       </div>

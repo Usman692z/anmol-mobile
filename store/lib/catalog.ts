@@ -58,7 +58,7 @@ export async function getBanners(): Promise<Banner[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog");
-  const { data, error } = await publicDb().from("banners").select("id, title, subtitle, tag, image_url, link").order("sort");
+  const { data, error } = await publicDb().from("banners").select("id, title, subtitle, tag, image_url, link, ends_at").order("sort");
   if (error) throw error;
   return data;
 }

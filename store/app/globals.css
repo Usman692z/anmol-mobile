@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
-/* Anmol Mobile design tokens — white + gold, Jarir/Extra style */
+/* Anmol Mobile design tokens — burgundy + champagne */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #111827;        /* main text, dark buttons */
-  --color-muted: #6b7280;      /* secondary text */
-  --color-line: #e5e7eb;       /* borders */
-  --color-surface: #f5f5f7;    /* Apple-style light grey: hero, tiles, image bg */
+  --color-ink: #242329;        /* charcoal: text, dark buttons */
+  --color-muted: #777277;      /* secondary text */
+  --color-line: #eae6e4;       /* light grey: borders */
+  --color-surface: #faf8f6;    /* off white: tiles, image bg */
 
-  --color-gold: #d4a843;       /* brand accent, primary buttons (use ink text on it) */
-  --color-gold-dark: #a67c1f;  /* gold text on white (passes contrast) */
-  --color-gold-soft: #fbf5e6;  /* gold tint backgrounds */
+  --color-brand: #6d1028;      /* deep burgundy: primary buttons, links, highlights */
+  --color-brand-dark: #520b1e;
+  --color-brand-soft: #f6ecee;
 
-  --color-sale: #dc2626;       /* discount badge, sale price */
+  --color-gold: #c5a46d;       /* champagne gold: accents, rings, badges (ink text on it) */
+  --color-gold-soft: #f7f1e7;  /* champagne tint backgrounds */
+
+  --color-sale: #c8102e;       /* discount badge, sale price */
   --color-success: #16a34a;    /* in stock */
 }
 
@@ -28,6 +31,19 @@ body {
   @apply bg-white text-ink antialiased;
 }
 
+/* Motion: fade up on page entry, sections stagger 60ms apart (set --i per section) */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+.rise { animation: rise 450ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.drawer[open] { animation: slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.drawer::backdrop { animation: rise 320ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .drawer[open], .drawer::backdrop { animation: none; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-gold-dark;
+  @apply outline-2 outline-offset-2 outline-brand;
 }
