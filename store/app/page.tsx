@@ -57,7 +57,8 @@ export default async function Home() {
           </div>
         ) : (
           <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-10 text-white md:px-14 md:py-20">
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden />
+            <div className="drift absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden />
+            <div className="drift absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl [animation-delay:-4s]" aria-hidden />
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">Anmol Mobile</p>
             <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-6xl">Original phones.<br />Honest prices.</h1>
             <p className="mt-3 max-w-lg text-white/80 md:text-xl">Abbottabad&apos;s trusted mobile shop since {SHOP.since}. Cash on Delivery all over Pakistan.</p>
@@ -108,7 +109,7 @@ export default async function Home() {
       )}
 
       {catalog.length === 0 ? (
-        <section className="rounded-3xl border border-line p-10 text-center">
+        <section className="reveal rounded-3xl border border-line p-10 text-center">
           <h2 className="text-2xl font-semibold tracking-tight">New stock is being added</h2>
           <p className="mt-2 text-muted">Ask us for any phone — we&apos;ll tell you the price and availability right away.</p>
           <a href={waLink("Hi Anmol Mobile, I want to ask about a phone.")} className={`mt-6 ${buttonClass()}`}>Ask on WhatsApp</a>
@@ -137,7 +138,7 @@ export default async function Home() {
 
       <RecentlyViewed />
 
-      <section aria-label="Payment and delivery" className="grid gap-3 rounded-3xl bg-surface p-5 md:grid-cols-2 md:p-8">
+      <section aria-label="Payment and delivery" className="reveal grid gap-3 rounded-3xl bg-surface p-5 md:grid-cols-2 md:p-8">
         <div>
           <h2 className="font-bold">Ways to pay</h2>
           <div className="mt-3"><PaymentMethods /></div>

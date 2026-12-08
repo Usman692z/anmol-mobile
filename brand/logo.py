@@ -123,8 +123,8 @@ def power_o(cx, cy, d, w, ring, bar):
     x1, y1 = cx - r * math.sin(a), cy - r * math.cos(a)
     x2, y2 = cx + r * math.sin(a), cy - r * math.cos(a)
     top = cy - d / 2                              # bar starts on the cap line (incl. overshoot)
-    return (f'<path d="M{f(x2)},{f(y2)} A{f(r)},{f(r)} 0 1 1 {f(x1)},{f(y1)}" fill="none" stroke="{ring}" stroke-width="{f(w)}"/>'
-            f'<path d="M{f(cx)},{f(top)} V{f(cy + r * 0.08)}" stroke="{bar}" stroke-width="{f(b)}" stroke-linecap="butt"/>')
+    return (f'<path d="M{f(x2)},{f(y2)} A{f(r)},{f(r)} 0 1 1 {f(x1)},{f(y1)}" class="ring" pathLength="1" fill="none" stroke="{ring}" stroke-width="{f(w)}"/>'
+            f'<path d="M{f(cx)},{f(top)} V{f(cy + r * 0.08)}" class="bar" stroke="{bar}" stroke-width="{f(b)}" stroke-linecap="butt"/>')
 
 
 def logo(colors, uid, tagline=True):
@@ -166,8 +166,17 @@ def logo(colors, uid, tagline=True):
     return body, (vx, vy, vw, vh)
 
 
-def svg(body, vb, title, bg=None):
+# "power on": the ring draws itself, then the gold bar drops in. Runs once; off for reduced motion.
+POWER_ON = ("<style>.ring{stroke-dasharray:1;animation:draw 900ms cubic-bezier(.22,1,.36,1) both}"
+            ".bar{animation:drop 500ms 650ms cubic-bezier(.34,1.56,.64,1) both}"
+            "@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}"
+            "@keyframes drop{from{transform:translateY(-60px);opacity:0}}"
+            "@media (prefers-reduced-motion:reduce){.ring,.bar{animation:none}}</style>")
+
+
+def svg(body, vb, title, bg=None, animate=False):
     vx, vy, vw, vh = vb
+    body = (POWER_ON if animate else "") + body
     rect = f'<rect x="{f(vx)}" y="{f(vy)}" width="{f(vw)}" height="{f(vh)}" fill="{bg}"/>' if bg else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f(vx)} {f(vy)} {f(vw)} {f(vh)}" '
             f'width="{f(vw)}" height="{f(vh)}" role="img" aria-label="{title}"><title>{title}</title>{rect}{body}</svg>\n')
@@ -188,6 +197,6 @@ if __name__ == "__main__":
     body, vb = logo((OFFWHITE, OFFWHITE, GOLD, GOLD), "d")
     (OUT / "anmol-mobile-logo-dark.svg").write_text(svg(body, vb, "Anmol Mobile — Stay Connected"))
     body, vb = logo((BURGUNDY, CHARCOAL, BURGUNDY, GOLD), "h", tagline=False)
-    (OUT / "anmol-mobile-wordmark.svg").write_text(svg(body, vb, "Anmol Mobile"))
+    (OUT / "anmol-mobile-wordmark.svg").write_text(svg(body, vb, "Anmol Mobile", animate=True))
     (OUT / "anmol-monogram.svg").write_text(monogram())
     print("wrote", *sorted(p.name for p in OUT.glob("*.svg")))

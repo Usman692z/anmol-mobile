@@ -42,7 +42,7 @@ export function CartLink({ className = "", withLabel = false }: { className?: st
     <Link href="/cart" aria-label={`Cart, ${count} items`} className={`relative ${className}`}>
       <ShoppingCart size={withLabel ? 20 : 21} strokeWidth={1.75} />
       {count > 0 && (
-        <span className="absolute -right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-sale px-1 text-[10px] font-semibold text-white">
+        <span key={count} className="pop absolute -right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-sale px-1 text-[10px] font-semibold text-white">
           {count}
         </span>
       )}

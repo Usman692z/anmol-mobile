@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
   const available = inStock(product);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(36,35,41,0.04)] transition-shadow hover:shadow-[0_12px_32px_-12px_rgba(36,35,41,0.18)]">
+    <article className="reveal group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(36,35,41,0.04)] transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgba(36,35,41,0.18)]">
       <Link href={href} className="relative flex aspect-square items-center justify-center bg-white">
         {product.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- product photos come from Supabase Storage at any size
@@ -81,7 +81,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
 // Horizontal scroller for home rows (snap, no scrollbar)
 export function ProductRow({ products }: { products: Product[] }) {
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5">
+    <div className="reveal no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5">
       {products.map((p) => <div key={p.id} className="w-[46%] shrink-0 snap-start md:w-auto"><ProductCard product={p} /></div>)}
     </div>
   );
