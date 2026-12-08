@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 }
 
 export async function generateStaticParams() {
-  return (await getCatalog()).map((p) => ({ slug: p.slug }));
+  const slugs = (await getCatalog()).map((p) => ({ slug: p.slug }));
+  // Cache Components needs at least one; a fresh shop has no priced products yet (renders 404).
+  return slugs.length ? slugs : [{ slug: "coming-soon" }];
 }
 
 export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
