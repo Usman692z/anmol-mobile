@@ -127,7 +127,7 @@ def power_o(cx, cy, d, w, ring, bar):
             f'<path d="M{f(cx)},{f(top)} V{f(cy + r * 0.08)}" stroke="{bar}" stroke-width="{f(b)}" stroke-linecap="butt"/>')
 
 
-def logo(colors, uid):
+def logo(colors, uid, tagline=True):
     anmol_c, mobile_c, tag_c, gold = colors
     H, W1 = 200, 41                   # ANMOL cap height / stroke
     h2, w2 = 54, 8.5                  # MOBILE
@@ -159,10 +159,10 @@ def logo(colors, uid):
             + stroke_group([(glyph("L", H, W1)[0], 0)], x0 + wl + gap + o + gap, y1, H, anmol_c, W1, f"{uid}l")
             + stroke_group(mob, cx - wm / 2, y2, h2, mobile_c, w2, f"{uid}m")
             + rules
-            + stroke_group(tag, cx - wt / 2, y3, h3, tag_c, w3, f"{uid}t"))
+            + (stroke_group(tag, cx - wt / 2, y3, h3, tag_c, w3, f"{uid}t") if tagline else ""))
     pad = 24
     vx, vy = cx - total1 / 2 - pad, y1 - (o - H) / 2 - pad
-    vw, vh = total1 + 2 * pad, (y3 + h3) - vy + pad
+    vw, vh = total1 + 2 * pad, ((y3 + h3) if tagline else (y2 + h2)) - vy + pad
     return body, (vx, vy, vw, vh)
 
 
@@ -187,5 +187,7 @@ if __name__ == "__main__":
     (OUT / "anmol-mobile-logo.svg").write_text(svg(body, vb, "Anmol Mobile — Stay Connected"))
     body, vb = logo((OFFWHITE, OFFWHITE, GOLD, GOLD), "d")
     (OUT / "anmol-mobile-logo-dark.svg").write_text(svg(body, vb, "Anmol Mobile — Stay Connected"))
+    body, vb = logo((BURGUNDY, CHARCOAL, BURGUNDY, GOLD), "h", tagline=False)
+    (OUT / "anmol-mobile-wordmark.svg").write_text(svg(body, vb, "Anmol Mobile"))
     (OUT / "anmol-monogram.svg").write_text(monogram())
     print("wrote", *sorted(p.name for p in OUT.glob("*.svg")))

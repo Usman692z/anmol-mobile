@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { ChevronRight, CircleHelp, Heart, Headset, MapPin, Menu, ShoppingBag, Tag, Truck, User, X } from "lucide-react";
@@ -34,7 +35,7 @@ export function MenuDrawer({ categories }: { categories: Category[] }) {
         onClick={(e) => { if (e.target === ref.current || (e.target as HTMLElement).closest("a")) ref.current?.close(); }}
         className="drawer m-0 h-dvh max-h-none w-[min(86vw,380px)] max-w-none overflow-y-auto bg-white p-0 text-ink backdrop:bg-black/40">
         <div className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-line bg-white px-5">
-          <span className="text-lg font-semibold tracking-tight">Anmol <span className="text-brand">Mobile</span></span>
+          <Image src="/brand/anmol-mobile-wordmark.svg" alt="Anmol Mobile" width={98} height={32} unoptimized className="h-auto" />
           <button type="button" onClick={() => ref.current?.close()} aria-label="Close menu" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><X size={22} /></button>
         </div>
         <nav aria-label="Menu">
