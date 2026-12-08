@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
-import { ORDER_FLOW, PAY_METHODS, bool, int, requireAdmin, slugify, str } from "@/lib/admin";
+import { ORDER_FLOW, PAY_METHODS, bool, int, normalizePhone, requireAdmin, slugify, str } from "@/lib/admin";
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>;
 
@@ -9,6 +9,7 @@ type Db = Awaited<ReturnType<typeof requireAdmin>>;
 class Oops extends Error {}
 const fail = (msg: string): never => { throw new Oops(msg); };
 const friendly = (m: string) =>
+  /customers_phone_key/.test(m) ? "A customer with this phone number already exists. Search for it on the Customers page." :
   /duplicate key/.test(m) ? "That name/slug is already used. Pick another." :
   /violates check constraint/.test(m) ? "A value isn't allowed (prices must be above 0, stock can't be negative)." :
   /stock_units_variant_id_fkey/.test(m) ? "This variant has phones (IMEIs) in the stock records, so it can't be removed. Untick \"On\" to hide it." : m;
@@ -258,8 +259,11 @@ const payload = (form: FormData) => {
 export async function posSale(_: FormResult, form: FormData): Promise<FormResult> {
   const db = await requireAdmin();
   const p = payload(form);
+  // same rules as checkout's shop.normalize_phone, so one person = one customer record
+  const phone = String(p.phone ?? "").trim() ? normalizePhone(String(p.phone)) : "";
+  if (phone === null) return { error: "Enter a valid mobile number (03XXXXXXXXX) or leave it empty." };
   const { data, error } = await db.rpc("pos_sale", {
-    p_name: p.name ?? "", p_phone: p.phone ?? "", p_items: p.items ?? [], p_discount: p.discount ?? 0,
+    p_name: p.name ?? "", p_phone: phone, p_items: p.items ?? [], p_discount: p.discount ?? 0,
     p_paid: p.paid ?? null, p_method: p.method in PAY_METHODS ? p.method : "cash", p_note: p.note ?? "",
   });
   if (error) return { error: friendly(error.message) };
@@ -326,5 +330,31 @@ export async function saveSupplier(form: FormData) {
       ? ok<{ id: number }>(await db.from("suppliers").update(row).eq("id", id).select("id").single())
       : ok<{ id: number }>(await db.from("suppliers").insert(row).select("id").single());
     return `/admin/khata/supplier/${sid}?saved=1`;
+  });
+}
+
+/* ---------- customers (one per phone number) ---------- */
+
+export type CustomerHit = { id: number; name: string; city: string | null; balance: number };
+
+export async function findCustomer(phone: string): Promise<CustomerHit | null> {
+  const db = await requireAdmin();
+  const p = normalizePhone(phone);
+  if (!p) return null;
+  const { data: c } = await db.from("customers").select("id, name, city").eq("phone", p).maybeSingle();
+  if (!c) return null;
+  const { data: b } = await db.from("customer_balances").select("balance").eq("id", c.id).maybeSingle();
+  return { ...c, balance: Number(b?.balance ?? 0) };
+}
+
+export async function saveCustomer(form: FormData) {
+  return run(form, async (db) => {
+    const phone = normalizePhone(str(form, "phone") ?? "") ?? fail("Enter a valid mobile number (03XXXXXXXXX).");
+    const row = { name: str(form, "name") ?? fail("Name is required."), phone, city: str(form, "city"), email: str(form, "email") };
+    const id = int(form, "id");
+    const { id: cid } = id
+      ? ok<{ id: number }>(await db.from("customers").update(row).eq("id", id).select("id").single())
+      : ok<{ id: number }>(await db.from("customers").insert(row).select("id").single());
+    return `/admin/khata/customer/${cid}?saved=1`;
   });
 }

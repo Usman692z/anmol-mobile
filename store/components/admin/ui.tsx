@@ -54,7 +54,7 @@ export const Empty = ({ children }: { children: React.ReactNode }) => (
 );
 
 export const Saved = ({ show, children = "Saved." }: { show: boolean; children?: React.ReactNode }) =>
-  show ? <p role="status" className="mb-4 rounded-xl bg-success/10 px-4 py-2.5 text-sm font-medium text-success">{children}</p> : null;
+  show ? <p role="status" className="mb-4 rounded-xl print:hidden bg-success/10 px-4 py-2.5 text-sm font-medium text-success">{children}</p> : null;
 
 export const Th = ({ children, className = "" }: { children?: React.ReactNode; className?: string }) => (
   <th className={`px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted ${className}`}>{children}</th>
@@ -64,7 +64,7 @@ export const Th = ({ children, className = "" }: { children?: React.ReactNode; c
 export async function Notices({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : null;
-  if (error) return <p role="alert" className="mb-4 rounded-xl bg-sale/10 px-4 py-2.5 text-sm font-medium text-sale">{error}</p>;
+  if (error) return <p role="alert" className="mb-4 rounded-xl print:hidden bg-sale/10 px-4 py-2.5 text-sm font-medium text-sale">{error}</p>;
   if (sp.saved || sp.deleted) return <Saved show>{sp.deleted ? "Deleted." : "Saved."}</Saved>;
   return null;
 }

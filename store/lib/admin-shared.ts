@@ -18,3 +18,12 @@ export const pkDayRange = (day: string) => {
 };
 export const isDay = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 export const pkTime = (s: string) => new Date(s).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" });
+
+// Same rule as shop.normalize_phone(): any PK mobile format → 03XXXXXXXXX, else null
+export function normalizePhone(p: string) {
+  const d = p.replace(/\D/g, "");
+  if (/^03\d{9}$/.test(d)) return d;
+  if (/^923\d{9}$/.test(d)) return `0${d.slice(2)}`;
+  if (/^3\d{9}$/.test(d)) return `0${d}`;
+  return null;
+}

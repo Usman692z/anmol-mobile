@@ -5,7 +5,7 @@ import { Submit } from "@/components/admin/client";
 import { Card, Empty, Field, Notices, Select, Th } from "@/components/admin/ui";
 import { PAY_METHODS, getAdmin, pkTime } from "@/lib/admin";
 import { formatPKR } from "@/lib/format";
-import { ledgerEntry, saveSupplier } from "../../../actions";
+import { ledgerEntry, saveCustomer, saveSupplier } from "../../../actions";
 
 export const metadata = { title: "Khata" };
 
@@ -92,7 +92,19 @@ export default async function PartyPage({ params, searchParams }: PageProps<"/ad
               <Submit className="w-full !bg-ink">Add old balance</Submit>
             </form>
           </Card>
-          {!isCustomer && (
+          {isCustomer ? (
+            <Card>
+              <h2 className="mb-3 font-semibold">Customer details</h2>
+              <form action={saveCustomer} className="space-y-3">
+                <input type="hidden" name="id" value={party.id} /><input type="hidden" name="return" value={back} />
+                <Field label="Name" name="name" defaultValue={party.name} required />
+                <Field label="Mobile" name="phone" inputMode="tel" defaultValue={party.phone ?? ""} required />
+                <Field label="City" name="city" defaultValue={party.city ?? ""} />
+                <Field label="Email" name="email" type="email" defaultValue={party.email ?? ""} />
+                <Submit className="w-full">Save</Submit>
+              </form>
+            </Card>
+          ) : (
             <Card>
               <h2 className="mb-3 font-semibold">Supplier details</h2>
               <form action={saveSupplier} className="space-y-3">

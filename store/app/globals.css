@@ -59,3 +59,22 @@ body {
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-brand;
 }
+
+/* ---------- 80mm thermal receipt (admin invoice, "Print receipt") ----------
+   Active while <html data-print="receipt">; the page size (80mm × measured length) is injected just before printing. */
+html[data-print="receipt"] .invoice { width: 74mm; max-width: 74mm; margin: 0; padding: 0; border: 0; border-radius: 0; color: #000; font-size: 11px; line-height: 1.35; }
+html[data-print="receipt"] .invoice * { font-size: inherit; color: #000 !important; border-color: #000 !important; }
+html[data-print="receipt"] .invoice header { display: block; text-align: center; padding-bottom: 6px; }
+html[data-print="receipt"] .invoice header > div { text-align: center !important; }
+html[data-print="receipt"] .invoice .receipt-big { font-size: 15px; font-weight: 700; }
+html[data-print="receipt"] .invoice .receipt-hide { display: none !important; }
+html[data-print="receipt"] .invoice .border-b, html[data-print="receipt"] .invoice .border-t,
+html[data-print="receipt"] .invoice .border-y, html[data-print="receipt"] .invoice .divide-y > * + *, html[data-print="receipt"] .invoice tr { border-style: dashed !important; }
+html[data-print="receipt"] .invoice th, html[data-print="receipt"] .invoice td { padding: 3px 0; }
+html[data-print="receipt"] .invoice dl { max-width: none; }
+html[data-print="receipt"] .invoice .font-mono { font-size: 10px; }
+@media print {
+  html[data-print="receipt"] body { page: receipt; background: #fff; }
+  html[data-print="receipt"] main, html[data-print="receipt"] main > * { padding: 0 !important; margin: 0 !important; }
+  html[data-print="receipt"] .bg-surface { background: #fff !important; }
+}

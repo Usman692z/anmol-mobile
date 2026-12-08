@@ -1,8 +1,8 @@
 "use client";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Camera, Loader2, ScanLine, Trash2, X } from "lucide-react";
-import { type FormResult, type Hit, findItems, posSale, stockIn } from "@/app/admin/actions";
-import { PAY_METHODS as METHODS } from "@/lib/admin-shared";
+import { type CustomerHit, type FormResult, type Hit, findCustomer, findItems, posSale, stockIn } from "@/app/admin/actions";
+import { PAY_METHODS as METHODS, normalizePhone } from "@/lib/admin-shared";
 import { formatPKR } from "@/lib/format";
 import { inputClass } from "./ui";
 
@@ -126,11 +126,26 @@ export function Pos() {
   const [note, setNote] = useState<string>();
   const [searching, startSearch] = useTransition();
   const [customer, setCustomer] = useState({ name: "", phone: "" });
+  const [lookup, setLookup] = useState<{ phone: string; hit: CustomerHit | null } | null>(null);
   const [discount, setDiscount] = useState("");
   const [paid, setPaid] = useState("");
   const [method, setMethod] = useState("cash");
   const [memo, setMemo] = useState("");
   const [state, action, pending] = useActionState<FormResult, FormData>(posSale, {});
+
+  // Customers are saved by phone number: a known number fills in the name and shows their udhaar
+  const phone = normalizePhone(customer.phone);
+  useEffect(() => {
+    if (!phone) return;
+    let live = true;
+    findCustomer(phone).then((hit) => {
+      if (!live) return;
+      setLookup({ phone, hit });
+      if (hit) setCustomer((cur) => (cur.name.trim() ? cur : { ...cur, name: hit.name }));
+    });
+    return () => { live = false; };
+  }, [phone]);
+  const known = lookup && lookup.phone === phone ? lookup : null;
 
   const add = (h: Hit, unit?: { id: number; imei: string }) => {
     if (!unit && h.units.length) { setPick(h); setHits([]); return; } // phone tracked by IMEI: choose which one
@@ -211,6 +226,15 @@ export function Pos() {
           <h2 className="font-semibold">Customer</h2>
           <input aria-label="Customer name" placeholder="Name (optional)" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className={inputClass} />
           <input aria-label="Customer phone" placeholder="Mobile 03XXXXXXXXX (needed for udhaar)" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} className={inputClass} />
+          {known?.hit ? (
+            <p className="rounded-xl bg-surface px-3 py-2 text-sm">
+              Existing customer: <b>{known.hit.name}</b>{known.hit.city && ` · ${known.hit.city}`}
+              {known.hit.balance > 0 && <span className="block font-semibold text-[#7a5a1f]">Already owes {formatPKR(known.hit.balance)}</span>}
+              {known.hit.balance < 0 && <span className="block text-success">Has {formatPKR(-known.hit.balance)} credit with the shop</span>}
+              <a href={`/admin/khata/customer/${known.hit.id}`} target="_blank" className="mt-0.5 block text-xs font-semibold text-brand">Open khata ↗</a>
+            </p>
+          ) : known ? <p className="text-xs text-muted">New customer: saved with this number when the sale is completed.</p>
+            : customer.phone.trim() && !phone ? <p className="text-xs text-sale">Enter an 11-digit mobile number (03XXXXXXXXX).</p> : null}
         </section>
 
         <section className="space-y-3 rounded-2xl border border-line bg-white p-4">
@@ -356,10 +380,38 @@ export function StockIn({ suppliers }: { suppliers: { id: number; name: string }
   );
 }
 
+// Invoice printing: A4 page or 80mm thermal receipt. The last choice is remembered for the auto-print after a sale.
+type PrintFormat = "a4" | "receipt";
+function printAs(format: PrintFormat) {
+  localStorage.setItem("invoice-format", format);
+  const root = document.documentElement;
+  root.dataset.print = format;
+  let style: HTMLStyleElement | undefined;
+  if (format === "receipt") {
+    // Chrome has no "auto" page height: measure the receipt and size the roll to fit (+ margins)
+    const px = document.querySelector(".invoice")?.getBoundingClientRect().height ?? 600;
+    style = document.createElement("style");
+    style.textContent = `@page receipt { size: 80mm ${Math.ceil(px * 25.4 / 96) + 12}mm; margin: 3mm 3mm 6mm; }`;
+    document.head.append(style);
+  }
+  window.addEventListener("afterprint", () => { delete root.dataset.print; style?.remove(); }, { once: true });
+  window.print();
+}
+
+export function InvoicePrintButtons() {
+  const btn = "inline-flex h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink";
+  return (
+    <>
+      <button type="button" onClick={() => printAs("receipt")} className={btn}>Print receipt (80mm)</button>
+      <button type="button" onClick={() => printAs("a4")} className={btn}>Print A4</button>
+    </>
+  );
+}
+
 // Opens the print dialog once after a sale, then drops ?print from the URL so a refresh doesn't print again
 export function AutoPrint() {
   useEffect(() => {
-    window.print();
+    printAs(localStorage.getItem("invoice-format") === "a4" ? "a4" : "receipt");
     history.replaceState(null, "", location.pathname);
   }, []);
   return null;

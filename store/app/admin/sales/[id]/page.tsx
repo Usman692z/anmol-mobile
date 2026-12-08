@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { PrintButton, Submit } from "@/components/admin/client";
-import { AutoPrint } from "@/components/admin/counter";
+import { Submit } from "@/components/admin/client";
+import { AutoPrint, InvoicePrintButtons } from "@/components/admin/counter";
 import { Card, Notices, inputClass } from "@/components/admin/ui";
 import { PAY_METHODS, getAdmin, pkTime } from "@/lib/admin";
 import { formatPKR } from "@/lib/format";
@@ -33,29 +33,29 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href="/admin/sales" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ChevronLeft size={16} /> Sales</Link>
         <div className="flex gap-2">
-          <PrintButton />
+          <InvoicePrintButtons />
           <Link href="/admin/pos" className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark">New sale</Link>
         </div>
       </div>
       <Notices searchParams={searchParams} />
 
-      <article className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-6 text-sm print:max-w-none print:border-0 print:p-0">
+      <article className="invoice mx-auto max-w-2xl rounded-2xl border border-line bg-white p-6 text-sm print:max-w-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
           <div>
-            <p className="text-xl font-bold tracking-tight">{SHOP.name}</p>
+            <p className="receipt-big text-xl font-bold tracking-tight">{SHOP.name}</p>
             <p className="text-muted">{SHOP.address}</p>
             <p className="text-muted">Phone / WhatsApp {SHOP.phoneDisplay}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">Invoice</p>
-            <p className="text-lg font-bold">{s.invoice_no}</p>
+            <p className="receipt-hide text-xs font-semibold uppercase tracking-wider text-muted">Invoice</p>
+            <p className="receipt-big text-lg font-bold">{s.invoice_no}</p>
             <p className="text-muted">{pkTime(s.created_at)}</p>
           </div>
         </header>
         <p className="py-3"><span className="text-muted">Customer: </span><b>{s.customer_name}</b>{s.phone && <> · {s.phone}</>}</p>
         <table className="w-full">
           <thead className="border-y border-line text-left text-xs uppercase tracking-wide text-muted">
-            <tr><th className="py-2">Item</th><th className="py-2 text-center">Qty</th><th className="py-2 text-right">Price</th><th className="py-2 text-right">Amount</th></tr>
+            <tr><th className="py-2">Item</th><th className="py-2 text-center">Qty</th><th className="receipt-hide py-2 text-right">Price</th><th className="py-2 text-right">Amount</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {items.map((i) => (
@@ -67,7 +67,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                   {i.returned > 0 && <p className="text-xs font-semibold text-sale">Returned: {i.returned}</p>}
                 </td>
                 <td className="py-2 text-center">{i.qty}</td>
-                <td className="py-2 text-right">{formatPKR(i.price)}</td>
+                <td className="receipt-hide py-2 text-right">{formatPKR(i.price)}</td>
                 <td className="py-2 text-right">{formatPKR(i.price * i.qty)}</td>
               </tr>
             ))}
@@ -76,7 +76,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         <dl className="ml-auto mt-3 max-w-xs space-y-1 border-t border-line pt-3">
           <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPKR(s.subtotal)}</dd></div>
           {s.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Discount</dt><dd>-{formatPKR(s.discount)}</dd></div>}
-          <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatPKR(s.total)}</dd></div>
+          <div className="receipt-big flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatPKR(s.total)}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Paid ({PAY_METHODS[s.method as keyof typeof PAY_METHODS] ?? s.method})</dt><dd>{formatPKR(s.paid)}</dd></div>
           {due > 0 && <div className="flex justify-between font-semibold"><dt>Balance (udhaar)</dt><dd>{formatPKR(due)}</dd></div>}
         </dl>
