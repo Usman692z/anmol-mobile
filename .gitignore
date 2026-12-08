@@ -6,3 +6,7 @@ Thumbs.db
 .env.production
 node_modules/
 .vercel/
+
+# local agent tooling
+.claude-flow/
+.swarm/

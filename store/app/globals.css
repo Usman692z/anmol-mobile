@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Anmol Mobile design tokens — white + gold, Jarir/Extra style */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #111827;        /* main text, dark buttons */
+  --color-muted: #6b7280;      /* secondary text */
+  --color-line: #e5e7eb;       /* borders */
+  --color-surface: #f6f6f7;    /* page sections, image bg */
+
+  --color-gold: #d4a843;       /* brand accent, primary buttons (use ink text on it) */
+  --color-gold-dark: #a67c1f;  /* gold text on white (passes contrast) */
+  --color-gold-soft: #fbf5e6;  /* gold tint backgrounds */
+
+  --color-sale: #dc2626;       /* discount badge, sale price */
+  --color-success: #16a34a;    /* in stock */
+}
+
+body {
+  @apply bg-white text-ink antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-gold-dark;
+}

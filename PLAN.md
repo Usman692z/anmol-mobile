@@ -90,4 +90,12 @@ Kyun: har product aur category ka apna URL (Google + sharing), tez load, filters
 | **3. Growth** | Customer accounts, wishlist, reviews, coupons, compare, trade-in, installment calculator, SEO (sitemap, Google product data) | Jarir/Extra level |
 | **4. Payments & scale** | JazzCash/Easypaisa/card, city-wise delivery charges, analytics, push notifications (PWA) | Online payment + marketing |
 
+### Phase 0 status (2026-12-08)
+
+- [x] `store/` — Next.js 16 app, design system (white + gold tokens in `app/globals.css`), header, mobile bottom nav, footer, product card, Home layout (sample data)
+- [x] `supabase/shop-schema.sql` — new `shop` schema (categories, brands, products, variants, images, banners, delivery rates, customers, orders, order items, status history) + RLS; tested on local Postgres
+- [x] `supabase/migrate-old-data.sql` — copies old `public.products` into `shop` (re-runnable); tested
+- [ ] **Owner:** SQL Editor mein chalayein, is tarteeb se: `supabase-security-fix.sql` → `supabase/shop-schema.sql` → `supabase/migrate-old-data.sql`; phir Project Settings → Data API → Exposed schemas mein `shop` add karein
+- [ ] Vercel par naya project, Root Directory = `store` (purani site wale project ko na chhedein)
+
 Har phase ke baad Vercel preview link par test → aapki manzoori → live. Purani site tab tak chalti rahegi.
