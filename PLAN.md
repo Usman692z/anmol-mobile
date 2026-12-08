@@ -93,9 +93,27 @@ Kyun: har product aur category ka apna URL (Google + sharing), tez load, filters
 ### Phase 0 status (2026-12-08)
 
 - [x] `store/` — Next.js 16 app, design system (white + gold tokens in `app/globals.css`), header, mobile bottom nav, footer, product card, Home layout (sample data)
-- [x] `supabase/shop-schema.sql` — new `shop` schema (categories, brands, products, variants, images, banners, delivery rates, customers, orders, order items, status history) + RLS; tested on local Postgres
+- [x] `supabase/migrations/…0001_shop_schema.sql` — new `shop` schema + RLS
 - [x] `supabase/migrate-old-data.sql` — copies old `public.products` into `shop` (re-runnable); tested
-- [ ] **Owner:** SQL Editor mein chalayein, is tarteeb se: `supabase-security-fix.sql` → `supabase/shop-schema.sql` → `supabase/migrate-old-data.sql`; phir Project Settings → Data API → Exposed schemas mein `shop` add karein
-- [ ] Vercel par naya project, Root Directory = `store` (purani site wale project ko na chhedein)
+
+### Phase 1 status (2026-12-08) — store working locally
+
+- [x] Real catalog from DB: home, category + filters, search, deals, product page, cart, wishlist
+- [x] Checkout (COD) → `shop.place_order` (server prices, stock lock, city delivery charge, 5/hour/phone limit) → order page → track order
+- [x] Email OTP login + My account (own orders)
+- [x] Visit store page: Google Map, directions, call, WhatsApp; About, FAQ, policies (DRAFT — owner/lawyer must confirm), 404
+- [x] `supabase/seed.sql` — 6 categories, 10 brands, 40 phones with specs, **no prices** (product shows only after the shop sets a price)
+- [ ] Phone photos: official brand images, uploaded per product (admin panel, Phase 2)
+- [ ] Opening hours on store page (owner to provide)
+
+### Go-live steps (owner)
+
+1. SQL Editor, in order: `supabase-security-fix.sql` → `supabase/migrations/20261208000001_shop_schema.sql` → `…0002_orders_functions.sql` → `supabase/seed.sql` → (optional) `supabase/migrate-old-data.sql`
+2. Project Settings → Data API → Exposed schemas: add `shop`
+3. Authentication → Email Templates: "Magic Link" and "Confirm signup" body = `supabase/templates/otp.html` (uses `{{ .Token }}`)
+4. Authentication → SMTP: custom SMTP (Resend or Brevo, free). The default sender only emails project team members.
+5. Authentication → URL Configuration: Site URL + `https://<domain>/**` redirect
+6. Vercel: new project, Root Directory = `store`, env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (don't touch the old site's project)
+7. Set variant prices (+ stock) so phones appear; delivery rates in `shop.delivery_rates` (default '*' = Rs 300 placeholder)
 
 Har phase ke baad Vercel preview link par test → aapki manzoori → live. Purani site tab tak chalti rahegi.

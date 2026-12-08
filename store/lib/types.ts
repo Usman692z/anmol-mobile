@@ -1,4 +1,4 @@
-// Mirrors the `shop` schema (supabase/shop-schema.sql)
+// Mirrors the `shop` schema (supabase/migrations)
 
 export type Condition = "new" | "used" | "open_box";
 
@@ -18,9 +18,34 @@ export type Product = {
   id: number;
   slug: string;
   name: string;
-  brand: string;
+  brand: string | null;
+  brandSlug: string | null;
+  category: { slug: string; name: string } | null;
   condition: Condition;
-  badge: string | null;
+  description: string | null;
+  specs: Record<string, string>;
+  warranty: string | null;
+  featured: boolean;
+  createdAt: string;
   image: string | null;
-  variants: Variant[];
+  images: { url: string; alt: string | null }[];
+  variants: Variant[]; // only priced + active, sorted
+};
+
+export type DeliveryRate = { city: string; charge: number; eta_days: string | null };
+
+export type Banner = { id: number; title: string; subtitle: string | null; tag: string | null; image_url: string | null; link: string | null };
+
+export type TrackedOrder = {
+  order_number: string;
+  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+  created_at: string;
+  customer_name: string;
+  city: string;
+  subtotal: number;
+  delivery_charge: number;
+  total: number;
+  payment_method: string;
+  items: { name: string; variant: string | null; price: number; qty: number }[];
+  history: { status: string; at: string }[];
 };

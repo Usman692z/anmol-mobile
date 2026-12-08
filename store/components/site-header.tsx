@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { Heart, Search, ShoppingCart, Truck, User } from "lucide-react";
-import type { Category } from "@/lib/types";
+import { Heart, Search, Truck, User } from "lucide-react";
+import { getCategories } from "@/lib/catalog";
+import { SHOP, waLink } from "@/lib/shop";
+import { CartLink } from "./store-buttons";
 
-export function SiteHeader({ categories }: { categories: Category[] }) {
+export async function SiteHeader() {
+  const categories = await getCategories();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-xl">
       <div className="bg-ink text-xs text-white">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4">
           <span className="flex items-center gap-1.5"><Truck size={14} /> Delivery all over Pakistan · Cash on Delivery</span>
-          <a href="https://wa.me/923145000994" className="hidden hover:text-gold sm:block">WhatsApp: 0314 5000994</a>
+          <a href={waLink()} className="hidden hover:text-gold sm:block">WhatsApp: {SHOP.phoneDisplay}</a>
         </div>
       </div>
 
@@ -26,11 +29,10 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
           />
         </form>
 
-        <nav className="ml-auto flex items-center md:ml-auto" aria-label="Account">
+        <nav className="ml-auto flex items-center" aria-label="Account">
           <Link href="/account" aria-label="Account" className="hidden h-11 w-11 items-center justify-center rounded-full hover:bg-surface md:flex"><User size={21} strokeWidth={1.75} /></Link>
           <Link href="/wishlist" aria-label="Wishlist" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><Heart size={21} strokeWidth={1.75} /></Link>
-          {/* Phase 1: count badge appears only when the cart has items */}
-          <Link href="/cart" aria-label="Cart" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><ShoppingCart size={21} strokeWidth={1.75} /></Link>
+          <CartLink className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface" />
         </nav>
       </div>
 
@@ -38,6 +40,9 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
         {categories.map((c) => (
           <Link key={c.id} href={`/category/${c.slug}`} className="whitespace-nowrap py-1 text-muted hover:text-ink">{c.name}</Link>
         ))}
+        <Link href="/category/mobiles?condition=used" className="whitespace-nowrap py-1 text-muted hover:text-ink">Used Phones</Link>
+        <Link href="/deals" className="whitespace-nowrap py-1 font-semibold text-sale hover:text-ink">Deals</Link>
+        <Link href="/store" className="ml-auto whitespace-nowrap py-1 text-muted hover:text-ink">Visit our store</Link>
       </nav>
     </header>
   );

@@ -8,7 +8,8 @@
 --
 --   1. Replace ADMIN_EMAIL_HERE below with your admin login email.
 --   2. Run the whole file.
---   3. Authentication → Sign In / Providers → turn OFF "Allow new users to sign up".
+--   3. Keep "Allow new users to sign up" ON: the new store's customers sign in
+--      with an email code. That's safe now — admin rights come only from public.admins.
 -- ================================================================
 
 -- Admin list + helper

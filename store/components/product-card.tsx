@@ -1,25 +1,26 @@
 import Link from "next/link";
-import { Heart, Smartphone } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { discountPercent } from "@/lib/format";
+import { cheapest, inStock } from "@/lib/catalog";
 import { Price } from "./price";
-import { Button } from "./ui/button";
+import { AddToCartButton, WishlistButton } from "./store-buttons";
+import { variantLabel } from "./variant-label";
 
-const conditionLabel = { new: "New", used: "Used", open_box: "Open box" } as const;
+export const conditionLabel = { new: "New", used: "Used", open_box: "Open box" } as const;
 
 export function ProductCard({ product }: { product: Product }) {
-  // card shows the cheapest variant ("From" price)
-  const v = product.variants.reduce((a, b) => (b.price < a.price ? b : a));
+  const v = cheapest(product);
   const off = discountPercent(v.price, v.old_price);
-  const outOfStock = product.variants.every((x) => x.stock === 0);
   const href = `/product/${product.slug}`;
+  const many = product.variants.length > 1;
 
   return (
     <article className="group relative flex flex-col">
       <Link href={href} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-surface">
         {product.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- switch to next/image once storage domain is configured (Phase 1)
-          <img src={product.image} alt={product.name} className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.03]" />
+          // eslint-disable-next-line @next/next/no-img-element -- product photos come from Supabase Storage at any size
+          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : (
           <Smartphone size={56} strokeWidth={1} className="text-black/15" aria-hidden />
         )}
@@ -30,22 +31,33 @@ export function ProductCard({ product }: { product: Product }) {
           )}
         </span>
       </Link>
-      <button aria-label={`Save ${product.name} to wishlist`} className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-sale">
-        <Heart size={20} strokeWidth={1.75} />
-      </button>
+      <WishlistButton className="absolute right-1 top-1" item={{ slug: product.slug, name: product.name, price: v.price, image: product.image }} />
 
       <div className="flex flex-1 flex-col gap-1 px-1 pt-3">
-        <Link href={href} className="line-clamp-2 text-[15px] font-medium leading-snug hover:text-gold-dark">
-          {product.name}
-        </Link>
-        {v.storage && <span className="text-sm text-muted">{v.storage}</span>}
+        <Link href={href} className="line-clamp-2 text-[15px] font-medium leading-snug hover:text-gold-dark">{product.name}</Link>
+        {v.storage && <span className="text-sm text-muted">{many ? `${product.variants.length} options` : variantLabel(v)}</span>}
         <div className="mt-auto pt-2">
-          <Price price={v.price} oldPrice={v.old_price} from={product.variants.length > 1} />
+          <Price price={v.price} oldPrice={v.old_price} from={many} />
         </div>
-        <Button variant="outline" size="sm" className="mt-3 w-full" disabled={outOfStock}>
-          {outOfStock ? "Out of stock" : "Add to Cart"}
-        </Button>
+        {many ? (
+          <Link href={href} className="mt-3 inline-flex h-9 items-center justify-center rounded-full border border-line text-sm font-medium hover:border-ink">
+            Choose options
+          </Link>
+        ) : (
+          <AddToCartButton
+            className="mt-3 w-full" disabled={!inStock(product)}
+            item={{ variantId: v.id, slug: product.slug, name: product.name, label: variantLabel(v), price: v.price, image: product.image }}
+          />
+        )}
       </div>
     </article>
+  );
+}
+
+export function ProductGrid({ products }: { products: Product[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+      {products.map((p) => <ProductCard key={p.id} product={p} />)}
+    </div>
   );
 }

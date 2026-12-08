@@ -1,17 +1,24 @@
 -- ================================================================
 --   ANMOL MOBILE — NEW STORE SCHEMA (Phase 0)
 --   Lives in its own schema `shop`, so the old site's public.* tables keep working
---   until cutover. Requires supabase-security-fix.sql (public.is_admin) first.
+--   until cutover. Self-contained: creates public.admins/is_admin if missing
+--   (same definitions as supabase-security-fix.sql).
 --
 --   Run: Supabase Dashboard → SQL Editor → paste → Run
 --   Then: Project Settings → API (Data API) → Exposed schemas → add `shop`
 -- ================================================================
 
-do $$ begin
-  if to_regprocedure('public.is_admin()') is null then
-    raise exception 'Run supabase-security-fix.sql first (public.is_admin missing)';
-  end if;
-end $$;
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.admins enable row level security;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where user_id = (select auth.uid()));
+$$;
+revoke execute on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
 
 create schema if not exists shop;
 
@@ -66,7 +73,7 @@ create table shop.product_variants (
   storage     text,
   ram         text,
   color       text,
-  price       int not null check (price > 0),
+  price       int check (price > 0),                       -- null = not priced yet → hidden from store
   old_price   int check (old_price is null or old_price > 0),
   stock       int check (stock is null or stock >= 0),   -- null = not tracked
   sort        int not null default 0,
@@ -172,7 +179,7 @@ create trigger log_status after insert or update of status on shop.orders
 
 -- ---------- Security ----------
 -- Catalogue: anyone can read active rows; admins do everything.
--- Orders/customers: no public access at all. Phase 1 adds shop.place_order() and
+-- Orders/customers: no direct public access. Migration 0002 adds shop.place_order() and
 -- shop.track_order() (security definer) so prices/stock are computed on the server.
 do $$ declare t text; begin
   foreach t in array array['categories','brands','products','product_variants','product_images','banners','delivery_rates',
@@ -185,7 +192,7 @@ end $$;
 create policy "public read" on shop.categories       for select using (active);
 create policy "public read" on shop.brands           for select using (active);
 create policy "public read" on shop.products         for select using (active);
-create policy "public read" on shop.product_variants for select using (active and exists (
+create policy "public read" on shop.product_variants for select using (active and price is not null and exists (
   select 1 from shop.products p where p.id = product_id and p.active));
 create policy "public read" on shop.product_images   for select using (exists (
   select 1 from shop.products p where p.id = product_id and p.active));
