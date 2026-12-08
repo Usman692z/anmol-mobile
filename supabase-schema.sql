@@ -82,13 +82,4 @@ alter table orders    enable row level security;
 alter table customers enable row level security;
 alter table banners   enable row level security;
 
--- Public can read active products & banners
-create policy "public read products" on products for select using (active = true);
-create policy "public read banners"  on banners  for select using (active = true);
--- Public can create orders (WhatsApp checkout logging)
-create policy "public insert orders" on orders   for insert with check (true);
--- Authenticated admin can do everything
-create policy "admin products" on products  for all using (auth.role() = 'authenticated');
-create policy "admin orders"   on orders    for all using (auth.role() = 'authenticated');
-create policy "admin customers"on customers for all using (auth.role() = 'authenticated');
-create policy "admin banners"  on banners   for all using (auth.role() = 'authenticated');
+-- Policies: run supabase-security-fix.sql after this file (admin-only writes).
