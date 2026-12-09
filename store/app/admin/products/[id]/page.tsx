@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { Submit } from "@/components/admin/client";
+import { PhotoField } from "@/components/admin/photo-field";
 import { Card, Field, Notices, Select, Toggle, inputClass } from "@/components/admin/ui";
 import { getAdmin } from "@/lib/admin";
 import { deleteProduct, saveProduct } from "../../actions";
@@ -85,8 +86,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             </Card>
             <Card>
               <h2 className="mb-1 font-semibold">Photos</h2>
-              <p className="mb-2 text-xs text-muted">One image link (https) per line. The first is the main photo. Use official brand images.</p>
-              <textarea name="images" rows={4} defaultValue={images} className={`${inputClass} h-auto py-2 font-mono text-xs`} />
+              <p className="mb-3 text-xs text-muted">Upload your own photos from the phone or computer. The first is the main photo.</p>
+              <PhotoField defaultValue={images} />
             </Card>
           </div>
         </div>

@@ -121,6 +121,18 @@ export async function saveProduct(form: FormData) {
   });
 }
 
+// One photo (already shrunk in the browser) → public URL. The product form saves the URL list.
+export async function uploadPhoto(form: FormData): Promise<{ url?: string; error?: string }> {
+  const db = await requireAdmin();
+  const file = form.get("file");
+  if (!(file instanceof File) || !/^image\/(jpeg|png|webp)$/.test(file.type)) return { error: "Use a JPG, PNG or WebP photo." };
+  if (file.size > 5 * 1024 * 1024) return { error: "Photo is over 5 MB." };
+  const path = `${crypto.randomUUID()}.${file.type.split("/")[1].replace("jpeg", "jpg")}`;
+  const { error } = await db.storage.from("products").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) return { error: error.message };
+  return { url: db.storage.from("products").getPublicUrl(path).data.publicUrl };
+}
+
 export async function toggleProduct(form: FormData) {
   return run(form, async (db) => {
     ok(await db.from("products").update({ active: form.get("active") === "true" }).eq("id", Number(form.get("id"))));
