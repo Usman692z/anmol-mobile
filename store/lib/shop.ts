@@ -1,7 +1,6 @@
 // Shop facts used across pages (from the old site). Opening hours unknown — add when confirmed.
 export const SHOP = {
   name: "Anmol Mobile",
-  since: 2016,
   address: "Cantt Plaza, Abbottabad 22010, Khyber Pakhtunkhwa",
   phoneDisplay: "0314 5000994",
   phoneTel: "+923145000994",

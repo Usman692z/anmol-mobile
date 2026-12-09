@@ -3,7 +3,7 @@ import { BadgeCheck, Banknote, ShieldCheck, Truck } from "lucide-react";
 import { SHOP, waLink } from "@/lib/shop";
 
 const trust = [
-  { Icon: BadgeCheck, title: "Genuine products", text: `Trusted in Abbottabad since ${SHOP.since}` },
+  { Icon: BadgeCheck, title: "Genuine products", text: "Trusted in Abbottabad" },
   { Icon: ShieldCheck, title: "Warranty", text: "Shown on every product" },
   { Icon: Truck, title: "All Pakistan", text: "Courier delivery to your door" },
   { Icon: Banknote, title: "Cash on Delivery", text: "Pay when you receive" },
