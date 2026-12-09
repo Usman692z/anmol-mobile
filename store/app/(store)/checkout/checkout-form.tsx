@@ -122,10 +122,10 @@ export function CheckoutForm({ rates }: { rates: DeliveryRate[] }) {
           <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{formatPKR(subtotal)}</span></div>
           <div className="flex justify-between">
             <span className="text-muted">Delivery{rate?.eta_days ? ` (${rate.eta_days})` : ""}</span>
-            <span className={delivery === 0 ? "font-semibold text-success" : ""}>{delivery === null ? "Enter city" : delivery === 0 ? "Free" : formatPKR(delivery)}</span>
+            <span className={delivery === 0 ? "font-semibold text-success" : ""}>{!city.trim() ? "Enter city" : delivery === null ? "Confirmed on call" : delivery === 0 ? "Free" : formatPKR(delivery)}</span>
           </div>
         </div>
-        <div className="flex justify-between border-t border-line pt-4 text-lg font-bold"><span>Total</span><span>{formatPKR(subtotal + (delivery ?? 0))}</span></div>
+        <div className="flex justify-between border-t border-line pt-4 text-lg font-bold"><span>Total{city.trim() && delivery === null && <span className="block text-xs font-normal text-muted">+ delivery, confirmed on call</span>}</span><span>{formatPKR(subtotal + (delivery ?? 0))}</span></div>
         {state.error && <p role="alert" className="rounded-xl bg-sale/10 p-3 text-sm text-sale">{state.error}</p>}
         <Button size="lg" className="w-full" disabled={pending}>{pending ? "Placing order…" : "Place order"}</Button>
         <p className="flex items-center justify-center gap-1 text-center text-xs text-muted">

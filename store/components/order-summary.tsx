@@ -34,8 +34,8 @@ export function OrderSummary({ order }: { order: TrackedOrder }) {
         </ul>
         <div className="mt-4 space-y-1 border-t border-line pt-4 text-sm">
           <div className="flex justify-between"><span className="text-muted">Subtotal</span><span>{formatPKR(order.subtotal)}</span></div>
-          <div className="flex justify-between"><span className="text-muted">Delivery to {order.city}</span><span>{order.delivery_charge ? formatPKR(order.delivery_charge) : "Free"}</span></div>
-          <div className="flex justify-between pt-2 font-semibold"><span>Total (Cash on Delivery)</span><span>{formatPKR(order.total)}</span></div>
+          <div className="flex justify-between"><span className="text-muted">Delivery to {order.city}</span><span>{order.delivery_charge === null ? "Confirmed on call" : order.delivery_charge ? formatPKR(order.delivery_charge) : "Free"}</span></div>
+          <div className="flex justify-between pt-2 font-semibold"><span>Total (Cash on Delivery){order.delivery_charge === null && " + delivery"}</span><span>{formatPKR(order.total)}</span></div>
         </div>
       </div>
     </div>

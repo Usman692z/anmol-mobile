@@ -198,7 +198,6 @@ export async function saveRow(form: FormData) {
 export async function deleteRow(form: FormData) {
   return run(form, async (db) => {
     const table = tableOf(form);
-    if (table === "delivery_rates" && form.get("city") === "*") fail("Keep the default (*) rate: it covers every other city.");
     ok(await db.from(table).delete().eq("id", Number(form.get("id"))));
     touchStore();
     return `${BACK[table]}?saved=1`;

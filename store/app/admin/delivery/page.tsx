@@ -18,10 +18,10 @@ function RateForm({ r }: { r?: Rate }) {
         <Field label="Delivery time" name="eta_days" defaultValue={r?.eta_days ?? ""} placeholder="2-4 days" className="w-36" />
         <Submit className="!h-10">{r ? "Save" : "Add"}</Submit>
       </form>
-      {r && !isDefault && (
+      {r && (
         <form action={deleteRow}>
           <input type="hidden" name="table" value="delivery_rates" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="city" value={r.city} /><input type="hidden" name="return" value="/admin/delivery" />
-          <Submit confirm={`Remove the ${r.city} rate? It will use the default.`} className="!h-10 !bg-white !text-sale border border-line hover:!border-sale">Remove</Submit>
+          <Submit confirm={isDefault ? "Remove the default? Cities not listed will show \"confirmed on call\"." : `Remove the ${r.city} rate?`} className="!h-10 !bg-white !text-sale border border-line hover:!border-sale">Remove</Submit>
         </form>
       )}
     </div>
@@ -35,7 +35,7 @@ export default async function Delivery({ searchParams }: PageProps<"/admin/deliv
   const def = rates.find((r) => r.city === "*");
   return (
     <>
-      <PageHead title="Delivery rates" sub="Checkout charges by the customer's city. Cities not listed use the default." />
+      <PageHead title="Delivery rates" sub="Optional. Checkout charges by the customer's city. A city with no rate (and no default) shows “Delivery charge confirmed on call”." />
       <Notices searchParams={searchParams} />
       <Card>
         {def && <RateForm r={def} />}

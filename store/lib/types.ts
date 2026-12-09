@@ -43,7 +43,7 @@ export type TrackedOrder = {
   customer_name: string;
   city: string;
   subtotal: number;
-  delivery_charge: number;
+  delivery_charge: number | null; // null = no rate set, confirmed on call
   total: number;
   payment_method: string;
   items: { name: string; variant: string | null; price: number; qty: number }[];

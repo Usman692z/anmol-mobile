@@ -82,7 +82,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPKR(o.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{o.delivery_charge ? formatPKR(o.delivery_charge) : "Free"}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{o.delivery_charge === null ? "Not set: tell the customer on call" : o.delivery_charge ? formatPKR(o.delivery_charge) : "Free"}</dd></div>
               {o.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Discount</dt><dd>-{formatPKR(o.discount)}</dd></div>}
               <div className="flex justify-between pt-1 text-base font-bold"><dt>Total ({o.payment_method === "cod" ? "Cash on Delivery" : o.payment_method})</dt><dd>{formatPKR(o.total)}</dd></div>
             </dl>

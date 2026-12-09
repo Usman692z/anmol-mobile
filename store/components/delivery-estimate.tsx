@@ -12,6 +12,13 @@ export function DeliveryEstimate({ rates }: { rates: DeliveryRate[] }) {
   useEffect(() => setCity(localStorage.getItem(CITY_KEY) ?? ""), []);
   const rate = city.trim() ? rateFor(rates, city) : undefined;
 
+  if (!rates.length) return (
+    <p className="flex items-center gap-3 rounded-2xl border border-line p-4 text-sm text-muted">
+      <Truck size={20} strokeWidth={1.6} className="shrink-0 text-brand" aria-hidden />
+      Delivery charge is confirmed on call before dispatch · Cash on Delivery available
+    </p>
+  );
+
   return (
     <div className="rounded-2xl border border-line p-4">
       <label className="flex items-center gap-3">
@@ -23,7 +30,7 @@ export function DeliveryEstimate({ rates }: { rates: DeliveryRate[] }) {
         <datalist id="pdp-cities">{ALL_CITIES.map((c) => <option key={c} value={c} />)}</datalist>
       </label>
       <p className="mt-2 pl-8 text-sm text-muted" aria-live="polite">
-        {!rate ? "Enter your city to see the delivery charge."
+        {!rate ? (city.trim() ? "Delivery charge for your city is confirmed on call · Cash on Delivery available" : "Enter your city to see the delivery charge.")
           : <>Delivery: <b className="text-ink">{rate.charge === 0 ? "Free" : formatPKR(rate.charge)}</b>{rate.eta_days && <> · usually {rate.eta_days}</>} · Cash on Delivery available</>}
       </p>
     </div>
