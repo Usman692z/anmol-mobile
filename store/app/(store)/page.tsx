@@ -38,7 +38,7 @@ const trust = [
   { icon: Banknote, title: "Cash on Delivery", text: "Pay when it arrives" },
   { icon: Truck, title: "All Pakistan delivery", text: "Charge shown at checkout" },
   { icon: BadgeCheck, title: "Genuine phones", text: "Checked before dispatch" },
-  { icon: MapPin, title: `Since ${SHOP.since}`, text: "Cantt Plaza, Abbottabad" },
+  { icon: MapPin, title: "Visit our shop", text: "Cantt Plaza, Abbottabad" },
 ];
 
 export default async function Home() {
