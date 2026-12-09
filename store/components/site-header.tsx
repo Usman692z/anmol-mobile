@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Heart, MapPin, Search, User } from "lucide-react";
 import { getCategories } from "@/lib/catalog";
 import { SHOP, waLink } from "@/lib/shop";
 import { CartLink } from "./store-buttons";
 import { MenuDrawer } from "./menu-drawer";
+import { AnimatedLogo } from "./logo";
 
 export async function SiteHeader() {
   const categories = await getCategories();
@@ -12,7 +12,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_4px_16px_-12px_rgba(0,0,0,0.25)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center gap-x-6 px-4 pt-3 md:pb-3">
         <Link href="/" className="flex flex-col gap-1 leading-tight">
-          <Image src="/brand/anmol-mobile-wordmark.svg" alt="Anmol Mobile" width={110} height={36} unoptimized priority className="h-auto" />
+          <AnimatedLogo />
           <span className="flex items-center gap-1 whitespace-nowrap text-[13px] text-muted">
             <MapPin size={14} className="text-brand" aria-hidden /> Deliver to <b className="font-semibold text-ink">all Pakistan</b><span className="hidden sm:inline"> · Cash on Delivery</span>
           </span>

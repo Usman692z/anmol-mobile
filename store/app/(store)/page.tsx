@@ -8,7 +8,7 @@ import { PaymentMethods } from "@/components/payment-methods";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { buttonClass } from "@/components/ui/button";
 import { cheapest, getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
-import { SHOP, waLink } from "@/lib/shop";
+import { waLink } from "@/lib/shop";
 import type { Product } from "@/lib/types";
 
 // ponytail: price bands are fixed; move to admin settings if the shop wants to tune them
