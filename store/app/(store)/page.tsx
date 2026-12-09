@@ -8,7 +8,7 @@ import { PaymentMethods } from "@/components/payment-methods";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { buttonClass } from "@/components/ui/button";
 import { cheapest, getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
-import { waLink } from "@/lib/shop";
+import { SHOP, waLink } from "@/lib/shop";
 import type { Product } from "@/lib/types";
 
 // ponytail: price bands are fixed; move to admin settings if the shop wants to tune them
@@ -65,7 +65,7 @@ export default async function Home() {
             <svg viewBox="0 0 40 44" className="float absolute bottom-[16%] right-[30%] hidden w-8 opacity-80 drop-shadow-lg [animation-delay:-3s] md:block" aria-hidden><path d="M20 2 38 12 20 22 2 12Z" fill="#e9d9bd"/><path d="M2 12 20 22V42L2 32Z" fill="#c5a46d"/><path d="M38 12 20 22V42L38 32Z" fill="#a8864f"/></svg>
             <p className="relative text-sm font-semibold uppercase tracking-[0.2em] text-gold">Anmol Mobile</p>
             <h1 className="relative mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-6xl">Original phones.<br />Honest prices.</h1>
-            <p className="relative mt-3 max-w-lg text-white/80 md:text-xl">Abbottabad&apos;s trusted mobile shop. Cash on Delivery all over Pakistan.</p>
+            <p className="relative mt-3 max-w-lg text-white/80 md:text-xl">Abbottabad&apos;s trusted mobile shop since {SHOP.since}. Cash on Delivery all over Pakistan.</p>
             <div className="relative mt-7 flex flex-wrap gap-3">
               <Link href="/category/mobiles" className="inline-flex h-12 items-center rounded-full bg-white px-7 font-semibold text-brand hover:bg-gold-soft">Shop mobiles</Link>
               <Link href="/deals" className="inline-flex h-12 items-center rounded-full border border-white/40 px-7 font-semibold hover:bg-white/10">Today&apos;s deals</Link>
