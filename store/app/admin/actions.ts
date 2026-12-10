@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
-import { ORDER_FLOW, PAY_METHODS, bool, int, normalizePhone, requireAdmin, slugify, str } from "@/lib/admin";
+import { ORDER_FLOW, PAY_METHODS, bool, int, normalizePhone, pkToday, requireAdmin, slugify, str } from "@/lib/admin";
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>;
 
@@ -380,8 +380,11 @@ export async function savePrices(form: FormData) {
       const price = int(form, `p_${id}`);
       let old_price = int(form, `o_${id}`);
       if (old_price !== null && (price === null || old_price <= price)) old_price = null; // "was" price must be higher
-      if (`${price ?? ""}|${old_price ?? ""}` === form.get(`was_${id}`)) continue; // unchanged: skip the write
-      ok(await db.from("product_variants").update({ price, old_price }).eq("id", id));
+      const date = str(form, `e_${id}`);
+      const sale_ends = old_price !== null && date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null; // an end date only means something on a sale
+      if (`${price ?? ""}|${old_price ?? ""}|${sale_ends ?? ""}` === form.get(`was_${id}`)) continue; // unchanged: skip the write
+      if (sale_ends && sale_ends < pkToday()) fail(`Sale end date ${sale_ends} has already passed. Pick today or a later day.`);
+      ok(await db.from("product_variants").update({ price, old_price, sale_ends }).eq("id", id));
     }
     touchStore();
     return "/admin/prices?saved=1";
