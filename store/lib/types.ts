@@ -11,6 +11,7 @@ export type Variant = {
   color: string | null;
   price: number;
   old_price: number | null;
+  sale_ends: string | null; // last day of the sale (YYYY-MM-DD, Pakistan time)
   stock: number | null; // null = not tracked
 };
 

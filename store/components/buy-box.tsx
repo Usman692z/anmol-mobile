@@ -27,6 +27,11 @@ export function BuyBox({ product }: { product: Product }) {
           <Price price={v.price} oldPrice={v.old_price} size="lg" />
           {off > 0 && <span className="rounded-md bg-sale px-2 py-0.5 text-xs font-bold text-white">-{off}%</span>}
         </div>
+        {off > 0 && v.sale_ends && (
+          <p className="mt-1 text-sm font-medium text-sale">
+            Sale ends {new Date(v.sale_ends).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+          </p>
+        )}
         <p className={`mt-1 text-sm ${out ? "text-sale" : "text-success"}`}>
           {out ? "Out of stock" : v.stock !== null && v.stock <= 3 ? `Only ${v.stock} left` : "In stock"}
         </p>

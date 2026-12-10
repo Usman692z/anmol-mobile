@@ -6,7 +6,7 @@ import type { Banner, Category, DeliveryRate, Product, Variant } from "./types";
 const SELECT = `id, slug, name, condition, description, specs, warranty, featured, created_at,
   brand:brands(name, slug), category:categories(slug, name),
   images:product_images(url, alt, sort),
-  variants:product_variants!inner(id, storage, ram, color, price, old_price, stock, sort)`;
+  variants:product_variants!inner(id, storage, ram, color, price, old_price, sale_ends, stock, sort)`;
 
 type Row = {
   id: number; slug: string; name: string; condition: Product["condition"]; description: string | null;
