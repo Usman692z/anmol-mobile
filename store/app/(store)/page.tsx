@@ -57,8 +57,10 @@ const trust = [
 ];
 
 export default async function Home() {
-  const [catalog, categories, banners, brands] = await Promise.all([getCatalog(), getCategories(), getBanners(), getBrands()]);
+  const [catalog, categories, banners, allBrands] = await Promise.all([getCatalog(), getCategories(), getBanners(), getBrands()]);
   const mobiles = catalog.filter((p) => p.category?.slug === "mobiles");
+  // only brands with a phone in the store; a brand appears by itself once its first phone is added
+  const brands = allBrands.filter((b) => mobiles.some((p) => p.brandSlug === b.slug)).slice(0, 10);
   const byNewest = [...catalog].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const deals = catalog.filter(isDeal);
 

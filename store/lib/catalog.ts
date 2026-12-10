@@ -59,7 +59,7 @@ export async function getBrands(): Promise<Brand[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog");
-  const { data, error } = await publicDb().from("brands").select("slug, name, logo_url").order("sort").limit(10);
+  const { data, error } = await publicDb().from("brands").select("slug, name, logo_url").order("sort");
   if (error) throw error;
   return data;
 }
