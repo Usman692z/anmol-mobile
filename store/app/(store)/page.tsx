@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NetworkBg } from "@/components/network-bg";
-import { BadgeCheck, Banknote, ChevronRight, MapPin, Truck } from "lucide-react";
+import { BadgeCheck, Banknote, ChevronRight, Crown, Flame, Headphones, MapPin, RefreshCw, Sparkles, Truck, Wallet } from "lucide-react";
+import { BannerCarousel } from "@/components/banner-carousel";
 import { CategoryIcon } from "@/components/category-icon";
 import { ProductRow } from "@/components/product-card";
 import { DealTile, PromoBanner } from "@/components/promo";
@@ -34,6 +35,20 @@ function Row({ id, title, href, products, i }: { id: string; title: string; href
   );
 }
 
+// soft tile colours for "Shop by category", repeated in order
+const TILE_COLORS = ["bg-[#eceef1]", "bg-[#fde3d0]", "bg-[#f4ecd6]", "bg-[#ece0e0]", "bg-[#e2e5f1]", "bg-[#fde1e1]", "bg-[#e2f1e6]"];
+
+// "Best picks" circles: each one opens a real listing on this site
+const picks = [
+  { icon: Sparkles, name: "New Arrivals", href: "/category/mobiles?sort=newest", tone: "bg-[#e3efff] text-[#2563eb] ring-[#bcd7ff]" },
+  { icon: Flame, name: "Hot Deals", href: "/deals", tone: "bg-[#ffeedd] text-[#ea580c] ring-[#ffd3ad]" },
+  { icon: Wallet, name: "Under Rs 50k", href: "/category/mobiles?max=50000", tone: "bg-[#f3e8ff] text-[#9333ea] ring-[#e0c6ff]" },
+  { icon: Crown, name: "Flagships", href: "/category/mobiles?sort=price-desc", tone: "bg-[#e8e9ff] text-[#4f46e5] ring-[#c9cbff]" },
+  { icon: BadgeCheck, name: "PTA Approved", href: "/category/mobiles?pta=pta", tone: "bg-[#ffe4e6] text-[#e11d48] ring-[#fecdd3]" },
+  { icon: RefreshCw, name: "Used Phones", href: "/category/mobiles?condition=used", tone: "bg-[#fefbd8] text-[#a16207] ring-[#f5eba0]" },
+  { icon: Headphones, name: "Accessories", href: "/categories", tone: "bg-[#e3f6ea] text-[#16a34a] ring-[#bfe8cd]" },
+];
+
 const trust = [
   { icon: Banknote, title: "Cash on Delivery", text: "Pay when it arrives" },
   { icon: Truck, title: "All Pakistan delivery", text: "Charge shown at checkout" },
@@ -53,9 +68,7 @@ export default async function Home() {
       {/* hero banners: shop-managed, swipe on mobile */}
       <section aria-label="Offers" className="rise">
         {banners.length ? (
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-1 md:px-0">
-            {banners.map((b) => <PromoBanner key={b.id} banner={b} />)}
-          </div>
+          <BannerCarousel>{banners.map((b) => <PromoBanner key={b.id} banner={b} />)}</BannerCarousel>
         ) : (
           <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-10 text-white md:px-14 md:py-20">
             <div className="drift absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden />
@@ -85,14 +98,29 @@ export default async function Home() {
 
       <section aria-labelledby="cats" className="rise" style={{ "--i": 2 } as React.CSSProperties}>
         <h2 id="cats" className="mb-4 text-xl font-bold tracking-tight md:text-2xl">Shop by category</h2>
-        <div className="grid grid-cols-4 gap-x-2 gap-y-4 md:grid-cols-7">
+        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 py-1 md:mx-0 md:scroll-px-0 md:px-0">
           {[...categories.map((c) => ({ key: c.slug, href: `/category/${c.slug}`, icon: c.icon, name: c.name })),
-            { key: "used", href: "/category/mobiles?condition=used", icon: "refurbished", name: "Used Phones" }].map((c) => (
-            <Link key={c.key} href={c.href} className="group flex flex-col items-center gap-2 text-center">
-              <span className="flex aspect-square w-full max-w-24 items-center justify-center rounded-2xl bg-gold-soft text-ink transition-colors group-hover:bg-brand group-hover:text-white">
-                <CategoryIcon icon={c.icon} size={30} />
+            { key: "used", href: "/category/mobiles?condition=used", icon: "refurbished", name: "Used Phones" }].map((c, i) => (
+            <Link key={c.key} href={c.href}
+              className={`group flex h-32 w-32 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center ring-1 ring-black/5 transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-md md:h-36 md:w-40 ${TILE_COLORS[i % TILE_COLORS.length]}`}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand shadow-sm">
+                <CategoryIcon icon={c.icon} size={24} />
               </span>
-              <span className="text-xs font-medium md:text-sm">{c.name}</span>
+              <span className="text-sm font-semibold leading-tight">{c.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="picks" className="rise" style={{ "--i": 3 } as React.CSSProperties}>
+        <h2 id="picks" className="text-xl font-bold tracking-tight md:text-2xl">Explore our best picks</h2>
+        <p className="mb-4 text-sm text-muted">New, popular and best-value phones</p>
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 py-2 md:mx-0 md:justify-between md:px-1">
+          {picks.map(({ icon: Icon, name, href, tone }) => (
+            <Link key={name} href={href}
+              className={`flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-full text-center ring-2 transition-transform hover:scale-105 md:h-32 md:w-32 ${tone}`}>
+              <Icon size={28} strokeWidth={1.75} aria-hidden />
+              <span className="px-2 text-xs font-semibold leading-tight text-ink md:text-sm">{name}</span>
             </Link>
           ))}
         </div>

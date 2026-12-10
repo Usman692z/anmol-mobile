@@ -10,7 +10,7 @@ const until = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "num
 export function PromoBanner({ banner }: { banner: Banner }) {
   return (
     <Link href={banner.link ?? "/deals"}
-      className="relative grid min-h-48 w-[88%] shrink-0 snap-center grid-cols-[1.2fr_1fr] items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-gold-soft to-[#f3e3b8] p-6 md:w-full md:p-10">
+      className="relative grid h-full min-h-48 w-full grid-cols-[1.2fr_1fr] items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-gold-soft to-[#f3e3b8] p-6 md:w-full md:p-10">
       <div className="space-y-2">
         {banner.tag && <span className="inline-block rounded-md bg-sale px-2.5 py-1 text-sm font-bold text-white">{banner.tag}</span>}
         <h2 className="text-2xl font-bold leading-tight tracking-tight md:text-4xl">{banner.title}</h2>
