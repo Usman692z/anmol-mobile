@@ -390,3 +390,21 @@ export async function savePrices(form: FormData) {
     return "/admin/prices?saved=1";
   });
 }
+
+/* ---------- admin users ---------- */
+
+export async function addAdmin(form: FormData) {
+  return run(form, async (db) => {
+    const email = str(form, "email");
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) fail("Type a valid email.");
+    ok(await db.rpc("add_admin", { p_email: email }));
+    return "/admin/users?saved=1";
+  });
+}
+
+export async function removeAdmin(form: FormData) {
+  return run(form, async (db) => {
+    ok(await db.rpc("remove_admin", { p_user: String(form.get("user_id")) }));
+    return "/admin/users?deleted=1";
+  });
+}

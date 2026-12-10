@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { BadgeDollarSign, BarChart3, BookOpen, Boxes, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LayoutGrid, Package, PackagePlus, Receipt, ScanLine, Tags, Truck, Users, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, BookOpen, Boxes, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LayoutGrid, Package, PackagePlus, Receipt, ScanLine, ShieldCheck, Tags, Truck, Users, Wallet } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -22,6 +22,7 @@ const NAV = [
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/delivery", label: "Delivery rates", icon: Truck },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/users", label: "Users", icon: ShieldCheck },
 ];
 
 // Phone: a bottom bar with the everyday pages + "More" that opens every page as big tiles.
