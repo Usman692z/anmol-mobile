@@ -13,6 +13,11 @@ export const ptaStatus = (p: Product) => { const s = ptaOf(p); return s === "pta
 export function ProductCard({ product }: { product: Product }) {
   const v = cheapest(product);
   const off = discountPercent(v.price, v.old_price);
+  // the card shows the cheapest option; if only a dearer option is on sale, say which one
+  const sale = off ? v : product.variants.find((x) => discountPercent(x.price, x.old_price) > 0);
+  const saleNote = !sale ? null
+    : sale === v ? (v.sale_ends ? `Sale ends ${saleEndDate(v.sale_ends)}` : null)
+    : `Sale on ${variantLabel(sale)}${sale.sale_ends ? ` · ends ${saleEndDate(sale.sale_ends)}` : ""}`;
   const href = `/product/${product.slug}`;
   const many = product.variants.length > 1;
   const spec = [v.ram && `${v.ram} RAM`, v.storage].filter(Boolean).join(" | ");
@@ -51,7 +56,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className={`text-lg font-bold tracking-tight ${off ? "text-sale" : ""}`}>{many && <span className="text-xs font-normal text-muted">From </span>}{formatPKR(v.price)}</span>
             {off > 0 && <span className="text-xs text-muted line-through">{formatPKR(v.old_price!)}</span>}
           </p>
-          {off > 0 && v.sale_ends && <p className="mt-1 text-[11px] font-semibold text-sale">Sale ends {saleEndDate(v.sale_ends)}</p>}
+          {saleNote && <p className="mt-1 line-clamp-2 text-[11px] font-semibold text-sale">{saleNote}</p>}
           {product.warranty && <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><ShieldCheck size={12} aria-hidden /><span className="line-clamp-1">{product.warranty}</span></p>}
           <p className={`mt-1 text-[11px] font-medium ${available ? "text-success" : "text-sale"}`}>{available ? "In stock" : "Out of stock"}</p>
         </div>

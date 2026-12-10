@@ -25,7 +25,9 @@ export function PromoBanner({ banner }: { banner: Banner }) {
 
 // Deal tile: name, spec line, photo, big sale price with the old price struck through.
 export function DealTile({ product }: { product: Product }) {
-  const v = cheapest(product);
+  // show the cheapest option that is actually on sale
+  const onSale = product.variants.filter((x) => x.old_price && x.old_price > x.price);
+  const v = onSale.length ? onSale.reduce((a, b) => (b.price < a.price ? b : a)) : cheapest(product);
   const spec = [v.storage, v.ram && `${v.ram} RAM`].filter(Boolean).join(" | ");
   const save = v.old_price && v.old_price > v.price ? v.old_price - v.price : 0;
   return (
