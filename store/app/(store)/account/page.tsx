@@ -7,6 +7,7 @@ import { formatPKR } from "@/lib/format";
 import { waLink } from "@/lib/shop";
 import { sessionDb } from "@/lib/supabase";
 import { signOut } from "../login/actions";
+import { PasswordForm } from "./password-form";
 
 const STATUS: Record<string, string> = {
   pending: "bg-gold-soft text-ink", confirmed: "bg-brand-soft text-brand", shipped: "bg-blue-50 text-blue-700",
@@ -75,6 +76,11 @@ async function Account() {
         ) : (
           <p className="rounded-2xl bg-surface p-6 text-sm text-muted">No orders yet. Orders you place while signed in show up here.</p>
         )}
+      </section>
+
+      <section id="password" aria-labelledby="pw" className="scroll-mt-24">
+        <h2 id="pw" className="mb-4 text-xl font-bold tracking-tight">Password</h2>
+        <PasswordForm />
       </section>
     </div>
   );

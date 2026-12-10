@@ -33,3 +33,26 @@ export async function signOut() {
   await (await sessionDb()).auth.signOut();
   redirect("/");
 }
+
+export async function signInPassword(_: LoginState, form: FormData): Promise<LoginState> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const { error } = await (await sessionDb()).auth.signInWithPassword({ email, password });
+  if (error) return { email, error: error.status === 429 ? "Too many attempts. Please wait a minute and try again." : "Wrong email or password. No password yet, or forgot it? Use “Forgot password?” below." };
+  redirect(safeNext(form.get("next")));
+}
+
+export type PasswordState = { error?: string; saved?: boolean };
+
+// Signed-in customer sets or changes their password (forgot password = sign in with a code, then set a new one here)
+export async function setPassword(_: PasswordState, form: FormData): Promise<PasswordState> {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8) return { error: "Use at least 8 characters." };
+  if (password !== form.get("confirm")) return { error: "The two passwords don't match." };
+  const db = await sessionDb();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+  const { error } = await db.auth.updateUser({ password });
+  if (error) return { error: error.code === "same_password" ? "That is already your password." : error.message };
+  return { saved: true };
+}

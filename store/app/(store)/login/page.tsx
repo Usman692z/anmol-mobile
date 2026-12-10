@@ -8,7 +8,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
       <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Sign in</h1>
-      <p className="mb-8 mt-2 text-muted">No password needed — we&apos;ll email you a code. New here? This creates your account.</p>
+      <p className="mb-8 mt-2 text-muted">Sign in with an email code or your password. New here? Use an email code — it creates your account.</p>
       <Suspense>
         <Form searchParams={searchParams} />
       </Suspense>
