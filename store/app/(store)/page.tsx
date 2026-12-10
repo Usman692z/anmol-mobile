@@ -8,7 +8,7 @@ import { DealTile, PromoBanner } from "@/components/promo";
 import { PaymentMethods } from "@/components/payment-methods";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { buttonClass } from "@/components/ui/button";
-import { cheapest, getBanners, getCatalog, getCategories, isDeal } from "@/lib/catalog";
+import { cheapest, getBanners, getBrands, getCatalog, getCategories, isDeal } from "@/lib/catalog";
 import { waLink } from "@/lib/shop";
 import type { Product } from "@/lib/types";
 
@@ -57,9 +57,8 @@ const trust = [
 ];
 
 export default async function Home() {
-  const [catalog, categories, banners] = await Promise.all([getCatalog(), getCategories(), getBanners()]);
+  const [catalog, categories, banners, brands] = await Promise.all([getCatalog(), getCategories(), getBanners(), getBrands()]);
   const mobiles = catalog.filter((p) => p.category?.slug === "mobiles");
-  const brands = [...new Map(mobiles.filter((p) => p.brandSlug).map((p) => [p.brandSlug!, p.brand!])).entries()];
   const byNewest = [...catalog].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const deals = catalog.filter(isDeal);
 
@@ -129,10 +128,11 @@ export default async function Home() {
         <section aria-labelledby="brands" className="rise" style={{ "--i": 3 } as React.CSSProperties}>
           <h2 id="brands" className="mb-4 text-xl font-bold tracking-tight md:text-2xl">Shop by brand</h2>
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-            {brands.map(([slug, name]) => (
-              <Link key={slug} href={`/category/mobiles?brand=${slug}`}
-                className="flex h-14 min-w-28 shrink-0 items-center justify-center rounded-2xl border border-line bg-white px-5 text-sm font-bold tracking-tight hover:border-brand hover:text-brand">
-                {name}
+            {brands.map((b) => (
+              <Link key={b.slug} href={`/category/mobiles?brand=${b.slug}`} aria-label={b.name}
+                className="flex h-16 min-w-28 shrink-0 items-center justify-center rounded-2xl border border-line bg-white px-5 text-sm font-bold tracking-tight hover:border-brand hover:text-brand">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small SVG logos */}
+                {b.logo_url ? <img src={b.logo_url} alt="" className="h-9 w-24 object-contain" /> : b.name}
               </Link>
             ))}
           </div>

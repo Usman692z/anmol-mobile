@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicDb } from "./supabase";
-import type { Banner, Category, DeliveryRate, Product, Variant } from "./types";
+import type { Banner, Brand, Category, DeliveryRate, Product, Variant } from "./types";
 
 const SELECT = `id, slug, name, condition, description, specs, warranty, featured, created_at,
   brand:brands(name, slug), category:categories(slug, name),
@@ -51,6 +51,15 @@ export async function getDeliveryRates(): Promise<DeliveryRate[]> {
   cacheLife("hours");
   cacheTag("catalog");
   const { data, error } = await publicDb().from("delivery_rates").select("city, charge, eta_days").order("city");
+  if (error) throw error;
+  return data;
+}
+
+export async function getBrands(): Promise<Brand[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  const { data, error } = await publicDb().from("brands").select("slug, name, logo_url").order("sort").limit(10);
   if (error) throw error;
   return data;
 }

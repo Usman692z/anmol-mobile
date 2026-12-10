@@ -36,6 +36,8 @@ export type Product = {
 
 export type DeliveryRate = { city: string; charge: number; eta_days: string | null };
 
+export type Brand = { slug: string; name: string; logo_url: string | null };
+
 export type Banner = { id: number; title: string; subtitle: string | null; tag: string | null; image_url: string | null; mobile_image_url: string | null; link: string | null; ends_at: string | null };
 
 export type TrackedOrder = {
