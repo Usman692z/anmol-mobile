@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { BarChart3, BookOpen, Boxes, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, Package, PackagePlus, Receipt, ScanLine, Tags, Truck, Users, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, BookOpen, Boxes, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, Package, PackagePlus, Receipt, ScanLine, Tags, Truck, Users, Wallet } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/cashbook", label: "Cash book", icon: Wallet },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/prices", label: "Prices", icon: BadgeDollarSign },
   { href: "/admin/catalog", label: "Categories & brands", icon: Tags },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/delivery", label: "Delivery rates", icon: Truck },

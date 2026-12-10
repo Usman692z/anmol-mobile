@@ -369,3 +369,21 @@ export async function saveCustomer(form: FormData) {
     return `/admin/khata/customer/${cid}?saved=1`;
   });
 }
+
+/* ---------- prices (bulk) ---------- */
+
+export async function savePrices(form: FormData) {
+  return run(form, async (db) => {
+    for (const raw of form.getAll("id")) {
+      const id = Number(raw);
+      if (!Number.isInteger(id)) continue;
+      const price = int(form, `p_${id}`);
+      let old_price = int(form, `o_${id}`);
+      if (old_price !== null && (price === null || old_price <= price)) old_price = null; // "was" price must be higher
+      if (`${price ?? ""}|${old_price ?? ""}` === form.get(`was_${id}`)) continue; // unchanged: skip the write
+      ok(await db.from("product_variants").update({ price, old_price }).eq("id", id));
+    }
+    touchStore();
+    return "/admin/prices?saved=1";
+  });
+}
