@@ -6,7 +6,7 @@ import type { Banner, Category, DeliveryRate, Product, Variant } from "./types";
 const SELECT = `id, slug, name, condition, description, specs, warranty, featured, created_at,
   brand:brands(name, slug), category:categories(slug, name),
   images:product_images(url, alt, sort),
-  variants:product_variants!inner(id, storage, ram, color, price, old_price, sale_ends, stock, sort)`;
+  variants:product_variants(id, storage, ram, color, price, old_price, sale_ends, stock, sort)`;
 
 type Row = {
   id: number; slug: string; name: string; condition: Product["condition"]; description: string | null;
@@ -32,6 +32,7 @@ export async function getCatalog(): Promise<Product[]> {
       brand: r.brand?.name ?? null, brandSlug: r.brand?.slug ?? null, category: r.category,
       image: images[0]?.url ?? null, images,
       variants: [...r.variants].sort((a, b) => a.sort - b.sort || a.price - b.price),
+      onCall: r.variants.length === 0,
     };
   });
 }
@@ -90,7 +91,8 @@ export function filterProducts(list: Product[], f: Filters) {
   const out = list.filter((p) => {
     const vs = p.variants.filter((v) =>
       v.price >= min && v.price <= max && (!f.ram || v.ram === f.ram) && (!f.storage || v.storage === f.storage) && (f.stock !== "in" || v.stock !== 0));
-    return vs.length > 0 &&
+    // unpriced products only match when no price/option filter is set
+    return (p.onCall ? !(f.min || f.max || f.ram || f.storage || f.stock === "in") : vs.length > 0) &&
       (!f.brand || p.brandSlug === f.brand) &&
       (!f.condition || p.condition === f.condition) &&
       (!f.pta || ptaOf(p) === f.pta) &&
@@ -98,8 +100,9 @@ export function filterProducts(list: Product[], f: Filters) {
       words.every((w) => `${p.name} ${p.brand ?? ""} ${p.category?.name ?? ""}`.toLowerCase().includes(w));
   });
   const price = (p: Product) => cheapest(p).price;
-  if (f.sort === "price-asc") out.sort((a, b) => price(a) - price(b));
-  else if (f.sort === "price-desc") out.sort((a, b) => price(b) - price(a));
+  const onCallLast = (a: Product, b: Product) => Number(a.onCall) - Number(b.onCall);
+  if (f.sort === "price-asc") out.sort((a, b) => onCallLast(a, b) || (a.onCall ? 0 : price(a) - price(b)));
+  else if (f.sort === "price-desc") out.sort((a, b) => onCallLast(a, b) || (a.onCall ? 0 : price(b) - price(a)));
   else if (f.sort !== "newest") out.sort((a, b) => Number(b.featured) - Number(a.featured)); // stable: newest within groups
   return out;
 }

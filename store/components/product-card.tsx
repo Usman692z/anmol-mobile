@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { BadgeCheck, ShieldCheck, Smartphone } from "lucide-react";
+import { BadgeCheck, MessageCircle, ShieldCheck, Smartphone } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { discountPercent, formatPKR, saleEndDate } from "@/lib/format";
 import { cheapest, inStock, ptaOf } from "@/lib/catalog";
+import { waLink } from "@/lib/shop";
 import { AddToCartButton, WishlistButton } from "./store-buttons";
 import { variantLabel } from "./variant-label";
 
@@ -11,6 +12,7 @@ export const conditionLabel = { new: "New", used: "Used", open_box: "Open box" }
 export const ptaStatus = (p: Product) => { const s = ptaOf(p); return s === "pta" ? "PTA Approved" : s === "non-pta" ? "Non-PTA" : null; };
 
 export function ProductCard({ product }: { product: Product }) {
+  if (product.onCall) return <OnCallCard product={product} />;
   const v = cheapest(product);
   const off = discountPercent(v.price, v.old_price);
   // the card shows the cheapest option; if only a dearer option is on sale, say which one
@@ -71,6 +73,38 @@ export function ProductCard({ product }: { product: Product }) {
             item={{ variantId: v.id, slug: product.slug, name: product.name, label: variantLabel(v), price: v.price, image: product.image }}
           />
         )}
+      </div>
+    </article>
+  );
+}
+
+// No price set yet: same card, with "Price on call" and a WhatsApp button instead of the cart.
+function OnCallCard({ product }: { product: Product }) {
+  const href = `/product/${product.slug}`;
+  const pta = ptaStatus(product);
+  return (
+    <article className="reveal group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(36,35,41,0.04)] transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgba(36,35,41,0.18)]">
+      <Link href={href} className="relative flex aspect-square items-center justify-center bg-white">
+        {product.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- product photos come from Supabase Storage at any size
+          <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.04]" />
+        ) : (
+          <Smartphone size={56} strokeWidth={1} className="text-black/15" aria-hidden />
+        )}
+        {product.condition !== "new" && <span className="absolute left-3 top-3 rounded-md bg-ink px-2 py-0.5 text-xs font-medium text-white">{conditionLabel[product.condition]}</span>}
+      </Link>
+      <div className="flex flex-1 flex-col gap-1.5 border-t border-line p-3 md:p-4">
+        {pta && (
+          <span className={`flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${pta === "Non-PTA" ? "bg-surface text-muted" : "bg-success/10 text-success"}`}>
+            <BadgeCheck size={13} aria-hidden /> {pta}
+          </span>
+        )}
+        <Link href={href} className="line-clamp-2 text-sm font-semibold leading-snug hover:text-brand md:text-[15px]">{product.name}</Link>
+        <p className="mt-auto pt-2 text-lg font-bold tracking-tight">Price on call</p>
+        <a href={waLink(`Hi Anmol Mobile, what is the price of ${product.name}?`)}
+          className="mt-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#25D366]/10 text-sm font-semibold text-[#128C7E] hover:bg-[#25D366]/20">
+          <MessageCircle size={16} aria-hidden /> Ask price
+        </a>
       </div>
     </article>
   );

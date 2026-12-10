@@ -12,6 +12,26 @@ import { Button } from "./ui/button";
 import { variantLabel } from "./variant-label";
 
 export function BuyBox({ product }: { product: Product }) {
+  return product.onCall ? <AskPrice product={product} /> : <PricedBuyBox product={product} />;
+}
+
+// No price set yet: no cart, ask on WhatsApp or visit the shop.
+function AskPrice({ product }: { product: Product }) {
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="text-3xl font-bold tracking-tight">Price on call</p>
+        <p className="mt-1 text-sm text-muted">Message us for today&apos;s price and availability.</p>
+      </div>
+      <a href={waLink(`Hi Anmol Mobile, what is the price of ${product.name}? Is it available?`)}
+        className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] font-semibold text-white hover:bg-[#1fb857]">
+        <MessageCircle size={18} aria-hidden /> Ask price on WhatsApp
+      </a>
+    </div>
+  );
+}
+
+function PricedBuyBox({ product }: { product: Product }) {
   const [v, setV] = useState(product.variants[0]);
   const { add } = useStore();
   const router = useRouter();

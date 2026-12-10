@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   if (!p) return { title: "Product not found" };
   return {
     title: p.name,
-    description: `${p.name} — ${conditionLabel[p.condition]}, from Rs. ${cheapest(p).price.toLocaleString("en-PK")}. Cash on Delivery all over Pakistan.`,
+    description: `${p.name} — ${conditionLabel[p.condition]}, ${p.onCall ? "price on call" : `from Rs. ${cheapest(p).price.toLocaleString("en-PK")}`}. Cash on Delivery all over Pakistan.`,
     openGraph: p.image ? { images: [p.image] } : undefined,
   };
 }
@@ -50,7 +50,7 @@ async function ProductBody({ params }: Pick<PageProps<"/product/[slug]">, "param
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, image: p.images.map((i) => i.url),
     brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
-    offers: p.variants.map((v) => ({
+    offers: p.onCall ? undefined : p.variants.map((v) => ({
       "@type": "Offer", priceCurrency: "PKR", price: v.price,
       availability: v.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       itemCondition: p.condition === "new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
@@ -59,7 +59,7 @@ async function ProductBody({ params }: Pick<PageProps<"/product/[slug]">, "param
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      <TrackView item={{ slug: p.slug, name: p.name, price: cheapest(p).price, image: p.image }} />
+      {!p.onCall && <TrackView item={{ slug: p.slug, name: p.name, price: cheapest(p).price, image: p.image }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-ink">Home</Link><ChevronRight size={14} />

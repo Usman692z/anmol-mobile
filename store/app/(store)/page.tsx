@@ -161,8 +161,8 @@ export default async function Home() {
           )}
 
           <Row i={6} id="new" title="New arrivals" href="/category/mobiles?sort=newest" products={byNewest.filter((p) => p.condition === "new" && p.category?.slug === "mobiles")} />
-          <Row i={7} id="budget" title="Budget smartphones" href="/category/mobiles?sort=price-asc" products={mobiles.filter((p) => cheapest(p).price < BUDGET_MAX)} />
-          <Row i={8} id="flagship" title="Premium flagships" href="/category/mobiles?sort=price-desc" products={mobiles.filter((p) => cheapest(p).price >= FLAGSHIP_MIN)} />
+          <Row i={7} id="budget" title="Budget smartphones" href="/category/mobiles?sort=price-asc" products={mobiles.filter((p) => !p.onCall && cheapest(p).price < BUDGET_MAX)} />
+          <Row i={8} id="flagship" title="Premium flagships" href="/category/mobiles?sort=price-desc" products={mobiles.filter((p) => !p.onCall && cheapest(p).price >= FLAGSHIP_MIN)} />
           <Row i={9} id="used" title="Used phones" href="/category/mobiles?condition=used" products={mobiles.filter((p) => p.condition === "used")} />
           <Row i={10} id="acc" title="Accessories & more" href="/categories" products={catalog.filter((p) => p.category && p.category.slug !== "mobiles")} />
         </>

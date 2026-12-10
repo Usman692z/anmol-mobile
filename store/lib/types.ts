@@ -31,6 +31,7 @@ export type Product = {
   image: string | null;
   images: { url: string; alt: string | null }[];
   variants: Variant[]; // only priced + active, sorted
+  onCall: boolean; // no price yet: shown with "Price on call", can't go in the cart
 };
 
 export type DeliveryRate = { city: string; charge: number; eta_days: string | null };
