@@ -67,10 +67,8 @@ export default async function Home() {
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-5 md:space-y-14 md:py-8">
       {/* hero banners: shop-managed, swipe on mobile */}
       <section aria-label="Offers" className="rise">
-        {banners.length ? (
-          <BannerCarousel>{banners.map((b) => <PromoBanner key={b.id} banner={b} />)}</BannerCarousel>
-        ) : (
-          <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-10 text-white md:px-14 md:py-20">
+        <BannerCarousel>
+          <div className="relative h-full overflow-hidden rounded-3xl bg-brand px-6 py-10 text-white md:px-14 md:py-20">
             <div className="drift absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl" aria-hidden />
             <div className="drift absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/10 blur-3xl [animation-delay:-4s]" aria-hidden />
             <NetworkBg />
@@ -84,7 +82,8 @@ export default async function Home() {
               <Link href="/deals" className="inline-flex h-12 items-center rounded-full border border-white/40 px-7 font-semibold hover:bg-white/10">Today&apos;s deals</Link>
             </div>
           </div>
-        )}
+          {banners.map((b) => <PromoBanner key={b.id} banner={b} />)}
+        </BannerCarousel>
       </section>
 
       <section aria-label="Why shop with us" className="rise grid grid-cols-2 gap-3 md:grid-cols-4" style={{ "--i": 1 } as React.CSSProperties}>
