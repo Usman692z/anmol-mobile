@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, Empty, Notices, PageHead, Th, inputClass } from "@/components/admin/ui";
+import { Card, Empty, Notices, PageHead, inputClass } from "@/components/admin/ui";
 import { Submit } from "@/components/admin/client";
 import { getAdmin } from "@/lib/admin";
 import { savePrices } from "../actions";
@@ -25,30 +25,38 @@ export default async function PricesPage({ searchParams }: PageProps<"/admin/pri
         <form action={savePrices}>
           <input type="hidden" name="return" value="/admin/prices" />
           <Card className="!p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
-                <thead className="border-b border-line bg-surface"><tr><Th>Product</Th><Th className="w-40">Price (Rs)</Th><Th className="w-40">Was (Rs, optional)</Th><Th className="w-44">Sale ends (optional)</Th></tr></thead>
-                <tbody className="divide-y divide-line">
-                  {rows.map((r, i) => (
-                    <tr key={r.id}>
-                      <td className="px-3 py-2">
-                        {(i === 0 || rows[i - 1].products.id !== r.products.id) && (
-                          <Link href={`/admin/products/${r.products.id}`} className="font-medium hover:text-brand">{r.products.name}</Link>
-                        )}
-                        <span className="block text-muted">{[r.storage, r.ram, r.color].filter(Boolean).join(" · ") || "Standard"}</span>
-                        <input type="hidden" name="id" value={r.id} />
-                        <input type="hidden" name={`was_${r.id}`} value={`${r.price ?? ""}|${r.old_price ?? ""}|${r.sale_ends ?? ""}`} />
-                      </td>
-                      <td className="px-3 py-2"><input name={`p_${r.id}`} defaultValue={r.price ?? ""} inputMode="numeric" placeholder="—" aria-label={`Price, ${r.products.name} ${r.storage ?? ""}`} className={inputClass} /></td>
-                      <td className="px-3 py-2"><input name={`o_${r.id}`} defaultValue={r.old_price ?? ""} inputMode="numeric" placeholder="—" aria-label={`Old price, ${r.products.name} ${r.storage ?? ""}`} className={inputClass} /></td>
-                      <td className="px-3 py-2"><input type="date" name={`e_${r.id}`} defaultValue={r.sale_ends ?? ""} aria-label={`Sale end date, ${r.products.name} ${r.storage ?? ""}`} className={inputClass} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* desktop: column heads. Phone: each row shows its own small labels */}
+            <div className="hidden grid-cols-[1fr_10rem_10rem_11rem] gap-3 border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted md:grid">
+              <span>Product</span><span>Price (Rs)</span><span>Was (Rs, optional)</span><span>Sale ends (optional)</span>
+            </div>
+            <div className="divide-y divide-line">
+              {rows.map((r, i) => {
+                const name = `${r.products.name} ${[r.storage, r.ram, r.color].filter(Boolean).join(" ")}`;
+                return (
+                  <div key={r.id} className="grid grid-cols-3 gap-x-2 gap-y-2 px-4 py-3 md:grid-cols-[1fr_10rem_10rem_11rem] md:items-center md:gap-3">
+                    <div className="col-span-3 md:col-span-1">
+                      {(i === 0 || rows[i - 1].products.id !== r.products.id) && (
+                        <Link href={`/admin/products/${r.products.id}`} className="font-medium hover:text-brand">{r.products.name}</Link>
+                      )}
+                      <span className="block text-sm text-muted">{[r.storage, r.ram, r.color].filter(Boolean).join(" · ") || "Standard"}</span>
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name={`was_${r.id}`} value={`${r.price ?? ""}|${r.old_price ?? ""}|${r.sale_ends ?? ""}`} />
+                    </div>
+                    <label className="text-[11px] text-muted md:text-[0px]">Price
+                      <input name={`p_${r.id}`} defaultValue={r.price ?? ""} inputMode="numeric" placeholder="—" aria-label={`Price, ${name}`} className={`${inputClass} mt-1 md:mt-0`} />
+                    </label>
+                    <label className="text-[11px] text-muted md:text-[0px]">Was
+                      <input name={`o_${r.id}`} defaultValue={r.old_price ?? ""} inputMode="numeric" placeholder="—" aria-label={`Old price, ${name}`} className={`${inputClass} mt-1 md:mt-0`} />
+                    </label>
+                    <label className="text-[11px] text-muted md:text-[0px]">Sale ends
+                      <input type="date" name={`e_${r.id}`} defaultValue={r.sale_ends ?? ""} aria-label={`Sale end date, ${name}`} className={`${inputClass} mt-1 px-1.5 text-xs md:mt-0 md:px-3 md:text-sm`} />
+                    </label>
+                  </div>
+                );
+              })}
             </div>
           </Card>
-          <div className="sticky bottom-4 mt-4 flex justify-end"><Submit className="shadow-lg">Save prices</Submit></div>
+          <div className="sticky bottom-20 mt-4 flex justify-end md:bottom-4"><Submit className="shadow-lg">Save prices</Submit></div>
         </form>
       ) : <Empty>No products yet. Add them from Products.</Empty>}
     </>

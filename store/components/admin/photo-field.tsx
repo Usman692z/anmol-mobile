@@ -78,3 +78,44 @@ export function PhotoField({ defaultValue }: { defaultValue: string }) {
     </div>
   );
 }
+
+// One image (banners): upload button + preview, still a plain URL input named `name`
+export function ImageField({ name, label, defaultValue }: { name: string; label: string; defaultValue: string }) {
+  const [url, setUrl] = useState(defaultValue);
+  const [status, setStatus] = useState("");
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setStatus("Uploading…");
+    try {
+      const fd = new FormData();
+      fd.append("file", new File([await shrink(file)], "photo.jpg", { type: "image/jpeg" }));
+      const r = await uploadPhoto(fd);
+      if (r.url) { setUrl(r.url); setStatus("Uploaded. Press Save to keep it."); } else setStatus(r.error ?? "Upload failed.");
+    } catch {
+      setStatus("Upload failed. Use JPG or PNG and try again.");
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <span className="text-sm font-medium">{label}</span>
+      {/^https:\/\//.test(url) && (
+        <div className="relative overflow-hidden rounded-lg border border-line bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of any https URL */}
+          <img src={url} alt="" className="max-h-40 w-full object-contain" />
+          <button type="button" onClick={() => setUrl("")} aria-label="Remove image"
+            className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-ink shadow hover:bg-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+      <label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-line text-sm font-semibold hover:bg-surface">
+        <Camera size={16} aria-hidden /> {url ? "Change photo" : "Upload photo"}
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {status && <p className="text-xs text-muted" role="status">{status}</p>}
+      <input name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="or paste an https:// link" aria-label={`${label} link`} className={`${inputClass} text-xs`} />
+    </div>
+  );
+}

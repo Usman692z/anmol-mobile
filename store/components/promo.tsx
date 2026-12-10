@@ -17,8 +17,12 @@ export function PromoBanner({ banner }: { banner: Banner }) {
         {banner.subtitle && <p className="text-sm text-ink/70 md:text-lg">{banner.subtitle}</p>}
         {banner.ends_at && <p className="pt-2 text-xs text-ink/60">*Offer valid until {until(banner.ends_at)}</p>}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- banner art uploaded by the shop */}
-      {banner.image_url && <img src={banner.image_url} alt="" className="max-h-44 w-full object-contain md:max-h-64" />}
+      {(banner.image_url || banner.mobile_image_url) && (
+        <picture>
+          {banner.mobile_image_url && <source media="(max-width: 767px)" srcSet={banner.mobile_image_url} />}
+          <img src={banner.image_url || banner.mobile_image_url!} alt="" className="max-h-44 w-full object-contain md:max-h-64" />
+        </picture>
+      )}
     </Link>
   );
 }

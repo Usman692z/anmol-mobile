@@ -1,4 +1,5 @@
 import { Submit } from "@/components/admin/client";
+import { ImageField } from "@/components/admin/photo-field";
 import { Card, Field, Notices, PageHead, Toggle } from "@/components/admin/ui";
 import { getAdmin } from "@/lib/admin";
 import { deleteRow, saveRow } from "../actions";
@@ -28,8 +29,8 @@ function BannerForm({ b }: { b?: Banner }) {
           <Field label="Subtitle" name="subtitle" defaultValue={b?.subtitle ?? ""} className="sm:col-span-2" />
           <Field label="Link (where the banner goes)" name="link" defaultValue={b?.link ?? ""} placeholder="/category/mobiles?brand=apple" />
           <Field label="Order" name="sort" inputMode="numeric" defaultValue={b?.sort ?? 0} />
-          <Field label="Desktop image URL" name="image_url" defaultValue={b?.image_url ?? ""} placeholder="https://…" />
-          <Field label="Mobile image URL (optional)" name="mobile_image_url" defaultValue={b?.mobile_image_url ?? ""} placeholder="https://…" />
+          <ImageField label="Desktop image" name="image_url" defaultValue={b?.image_url ?? ""} />
+          <ImageField label="Mobile image (optional)" name="mobile_image_url" defaultValue={b?.mobile_image_url ?? ""} />
           <Field label="Starts (optional)" name="starts_at" type="datetime-local" defaultValue={local(b?.starts_at ?? null)} />
           <Field label="Ends (optional)" name="ends_at" type="datetime-local" defaultValue={local(b?.ends_at ?? null)} hint="The store shows a countdown when an end time is set." />
         </div>

@@ -14,7 +14,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <Suspense fallback={<div className="h-14 md:min-h-screen md:w-60" />}>
         <AdminNav />
       </Suspense>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+      <main className="min-w-0 flex-1 px-4 pb-24 pt-6 md:px-8 md:py-8">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white" />}>
           <Gate>{children}</Gate>
         </Suspense>
