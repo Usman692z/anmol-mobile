@@ -57,7 +57,7 @@ export async function getDeliveryRates(): Promise<DeliveryRate[]> {
 
 export async function getBrands(): Promise<Brand[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   cacheTag("catalog");
   const { data, error } = await publicDb().from("brands").select("slug, name, logo_url").order("sort").limit(10);
   if (error) throw error;
