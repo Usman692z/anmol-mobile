@@ -22,11 +22,11 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form action={verify} className="space-y-4">
-      <p className="text-sm text-muted">We sent a 6-digit code to <span className="font-medium text-ink">{sent.email}</span>. Check spam if you don&apos;t see it.</p>
+      <p className="text-sm text-muted">We sent a sign-in code to <span className="font-medium text-ink">{sent.email}</span>. Check spam if you don&apos;t see it.</p>
       <input type="hidden" name="email" value={sent.email} />
       <input type="hidden" name="next" value={next ?? ""} />
       <label className="block"><span className="mb-1.5 block text-sm font-medium">Code</span>
-        <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} autoFocus
+        <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} autoFocus
           className={`${field} text-center text-2xl tracking-[0.5em]`} /></label>
       {checked.error && <p role="alert" className="text-sm text-sale">{checked.error}</p>}
       <Button size="lg" variant="dark" className="w-full" disabled={verifying}>{verifying ? "Checking…" : "Sign in"}</Button>
