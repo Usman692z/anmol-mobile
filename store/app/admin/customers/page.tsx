@@ -41,7 +41,7 @@ export default async function Customers({ searchParams }: PageProps<"/admin/cust
       <PageHead title="Customers" sub="One record per mobile number. Shop sales and online orders both add up here. “Spent” = counter sales + delivered online orders." />
       <Notices searchParams={searchParams} />
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <form action="/admin/customers" className="mb-3 flex gap-2">
             <input name="q" defaultValue={q} placeholder="Search name, phone or city" aria-label="Search customers" className={inputClass} />
             <button className="inline-flex h-10 shrink-0 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink">Search</button>

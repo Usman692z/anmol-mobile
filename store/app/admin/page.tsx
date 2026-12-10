@@ -54,7 +54,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Latest orders</h2>
             <Link href="/admin/orders" className="text-sm font-semibold text-brand">All orders</Link>
