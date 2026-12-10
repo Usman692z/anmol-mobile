@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, ShieldCheck, Smartphone } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { discountPercent, formatPKR } from "@/lib/format";
+import { discountPercent, formatPKR, saleEndDate } from "@/lib/format";
 import { cheapest, inStock, ptaOf } from "@/lib/catalog";
 import { AddToCartButton, WishlistButton } from "./store-buttons";
 import { variantLabel } from "./variant-label";
@@ -51,6 +51,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className={`text-lg font-bold tracking-tight ${off ? "text-sale" : ""}`}>{many && <span className="text-xs font-normal text-muted">From </span>}{formatPKR(v.price)}</span>
             {off > 0 && <span className="text-xs text-muted line-through">{formatPKR(v.old_price!)}</span>}
           </p>
+          {off > 0 && v.sale_ends && <p className="mt-1 text-[11px] font-semibold text-sale">Sale ends {saleEndDate(v.sale_ends)}</p>}
           {product.warranty && <p className="mt-1 flex items-center gap-1 text-[11px] text-muted"><ShieldCheck size={12} aria-hidden /><span className="line-clamp-1">{product.warranty}</span></p>}
           <p className={`mt-1 text-[11px] font-medium ${available ? "text-success" : "text-sale"}`}>{available ? "In stock" : "Out of stock"}</p>
         </div>

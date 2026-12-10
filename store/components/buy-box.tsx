@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { discountPercent, formatPKR } from "@/lib/format";
+import { discountPercent, formatPKR, saleEndDate } from "@/lib/format";
 import { waLink } from "@/lib/shop";
 import { Price } from "./price";
 import { useStore } from "./store-provider";
@@ -29,7 +29,7 @@ export function BuyBox({ product }: { product: Product }) {
         </div>
         {off > 0 && v.sale_ends && (
           <p className="mt-1 text-sm font-medium text-sale">
-            Sale ends {new Date(v.sale_ends).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+            Sale ends {saleEndDate(v.sale_ends, true)}
           </p>
         )}
         <p className={`mt-1 text-sm ${out ? "text-sale" : "text-success"}`}>

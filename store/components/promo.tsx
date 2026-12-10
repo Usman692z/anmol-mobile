@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Smartphone } from "lucide-react";
 import type { Banner, Product } from "@/lib/types";
 import { cheapest } from "@/lib/catalog";
-import { formatPKR } from "@/lib/format";
+import { formatPKR, saleEndDate } from "@/lib/format";
 
 const until = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -44,6 +44,7 @@ export function DealTile({ product }: { product: Product }) {
         {save > 0 && <span className="text-sm font-semibold text-ink/50 line-through">{formatPKR(v.old_price!)}</span>}
       </p>
       {save > 0 && <p className="mt-1 rounded-full bg-sale/10 px-3 py-0.5 text-xs font-semibold text-sale">Save {formatPKR(save)}</p>}
+      {save > 0 && v.sale_ends && <p className="mt-1 text-xs font-medium text-ink/60">Sale ends {saleEndDate(v.sale_ends)}</p>}
     </Link>
   );
 }
